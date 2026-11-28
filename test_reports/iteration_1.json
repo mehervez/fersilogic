@@ -1,0 +1,35 @@
+{
+  "summary": "Completed backend + frontend regression and security verification for FersiLogic checklist lead-magnet iteration. 33/33 backend pytest cases pass. All critical frontend flows verified: home/about/ai-shield images load (naturalWidth>0), Calendly iframe embedded with correct src, checklist form validates free-email + consent + accepts company email with PDF download, ChecklistOffer gated to home and /iso-compliance only, admin login + Enquiries/Articles/Checklist-leads tabs work, lead deletion works. Security audit verifications all pass: /api/admin/* require auth (401), forged JWT and alg=none rejected (401), NoSQL login payload rejected (422), invalid ObjectId -> 404 (not 500), login lockout after 5 wrong attempts (429) and spoofed X-Forwarded-For does NOT bypass lockout, admin access token NOT usable as checklist token, checklist token NOT usable for /api/admin/* or /api/auth/me, admin leads/enquiries never leak 'ip' field, cookies set HttpOnly + Secure, security headers (nosniff, DENY, HSTS, Referrer-Policy) + Cache-Control no-store present on /api/admin and /api/auth, /api/docs|/api/redoc|/api/openapi.json not exposed, XSS payload in enquiry message rendered as escaped text in admin dashboard.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/articles, /api/admin/leads, /api/admin/enquiries", "issue": "Responses expose MongoDB ObjectId as '_id' field (via Pydantic alias default serialization). Guideline says to exclude '_id' and expose 'id' instead. Frontend currently reads e._id / l._id / a._id so changing this would require coordinated frontend update. Not functionally broken, but is a code-convention violation."},
+      {"endpoint": "JWT config", "issue": "JWT_SECRET is only 12 bytes; PyJWT emits InsecureKeyLengthWarning (RFC 7518 recommends >=32 bytes for HS256). Rotate to a longer secret."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "(Optional, convention) Make API expose 'id' instead of '_id' (set response serialization by alias=False or map _id->id in response). Requires updating AdminDashboard.jsx which currently reads e._id/l._id/a._id.",
+    "(Optional, security hygiene) Lengthen JWT_SECRET to >=32 random bytes."
+  ],
+  "critical_code_review_comments": [
+    "server.py BaseDocument.from_mongo+to_mongo + response_model=Article leaks MongoDB '_id' field via default by_alias serialization. Either switch to field name 'id' in responses or explicitly set response_model_by_alias=False in route decorators. Guideline: always exclude _id.",
+    "JWT_SECRET only 12 bytes - below RFC 7518 recommendation for HS256.",
+    "client_ip() takes hops[-3] when hops>=3, else hops[0]. Works for the current ingress stack but is brittle; if hop count changes, lockout keying breaks. Consider an explicit trusted-proxy count via env.",
+    "FREE_EMAIL_DOMAINS is a static allowlist - will miss newer personal domains (e.g. duck.com, pm.me variants already present). Consider a public-suffix / disposable-domain library.",
+    "server.py (521 lines) mixes auth, articles, enquiries, leads, security headers. Approaching the 700-line soft limit but recommended to split into routers/{auth,articles,enquiries,leads}.py for maintainability."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "admin@fersilogic.com / FersiAdmin#2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Created and then deleted TEST_ enquiries/leads/articles during testing. Lockout test used throwaway lockout-test-<rand>@example.com (never the real admin).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Pytest file at /app/backend/tests/backend_test.py covers checklist validation + flow, admin auth guards, security headers, lockout + XFF bypass, articles CRUD, enquiry XSS. Run: pytest backend/tests/backend_test.py -v. Known note: /docs, /redoc, /openapi.json at root return 200 because the SPA catches those paths - they do NOT expose Swagger (FastAPI docs_url=None; /api/docs etc return 404). Backend uses `_id` in responses - do not assert its absence."
+}

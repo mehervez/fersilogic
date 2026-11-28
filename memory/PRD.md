@@ -15,11 +15,20 @@ User choices: enquiries saved to DB + email to FersiLogic@gmail.com; DB-backed i
 - Enquiry form with date/time, package/service prefill, consent, per-IP rate limit, owner email notification (background).
 - Security audit (2026-11-28): invalid ObjectId 500s → 404; spoofable X-Forwarded-For rate-limit bypass fixed; brute-force lockout keyed on real client IP; security headers + no-store on auth/admin; FastAPI docs disabled.
 
+## Implemented (2026-11-28, iteration 2)
+- Founder portrait and The AI Shield cover (user uploads, public asset URLs in src/data/site.js) replace placeholders.
+- Calendly inline iframe embed on /contact (#book-a-slot) with new-tab fallback link.
+- ISO 27001:2022 readiness checklist lead magnet: backend/checklist_pdf.py (reportlab, 66 checkpoints, draft content), POST /api/checklist/request (company email only, consent, 10/h per IP, lead upsert in `leads`), GET /api/checklist/download?token= (1h signed token), admin "Checklist leads" tab (GET/DELETE /api/admin/leads). Offer shown on home and /iso-compliance, footer link.
+- Independent test pass: /app/test_reports/iteration_1.json (33/33 backend, frontend 100%, security audit fixes verified). Tests: /app/backend/tests/backend_test.py.
+- Redeploy to https://fersi-ciso.emergent.host queued after tests.
+
 ## Known issues
 - Enquiry emails not delivered: Emergent email returned insufficient_credits then rate_limited.
-- Platform ingress rewrites auth cookies to SameSite=None; Partitioned (CSRF mitigated by JSON-only bodies + CORS allowlist).
+- Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement, credentials disabled).
+- API responses expose `_id` rather than `id` (frontend reads `_id`).
+- GitHub: user must connect themselves (Home > GitHub, then Save to GitHub).
 
 ## Backlog
-- P0: Founder photo, AI Shield cover, book synopsis/purchase links, about career highlights, legal placeholders.
-- P1: Calendly inline embed, SEO meta per page/sitemap, workshop enquiry page.
-- P2: Case studies, newsletter, downloadable checklists.
+- P0: book synopsis/ISBN/purchase links, about career highlights, legal placeholders; user review of draft checklist content.
+- P1: email the checklist + notify owner of new leads (once email credits resolved), SEO meta/sitemap, workshop enquiry page.
+- P2: case studies, newsletter, more gated resources (SOC 2, ISO 42001), split server.py into routers.
