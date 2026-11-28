@@ -1,0 +1,72 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { Reveal, SectionHead } from "@/components/site/Reveal";
+import { FounderFrame } from "@/components/site/FounderFrame";
+import { BookMockup } from "@/components/site/BookMockup";
+import { ArticleCard } from "@/components/site/ArticleCard";
+import { api } from "@/lib/api";
+
+export const FounderSection = () => (
+  <section data-testid="founder-section" className="py-24 lg:py-32 px-5 sm:px-8 bg-white">
+    <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-14 items-center">
+      <Reveal className="lg:col-span-5"><FounderFrame /></Reveal>
+      <div className="lg:col-span-7">
+        <SectionHead eyebrow="Meet the founder" title="Parvez Chhapgar" />
+        <Reveal delay={0.1}>
+          <p className="mt-6 font-display text-2xl sm:text-3xl text-[#1F4265] font-semibold leading-snug">“Security is a leadership responsibility. My role is to make it practical, measurable and a source of business confidence.”</p>
+          <p className="mt-8 text-[#4A5D75] text-base md:text-lg leading-relaxed">With 27+ years across IT Services, ITES, BPO, software development and IT consulting environments, Parvez brings hands-on experience of what it takes to protect client data, pass demanding audits and build security programmes that scale with the business.</p>
+          <p className="mt-4 text-[#4A5D75] text-base md:text-lg leading-relaxed">He founded FersiLogic to give growing organisations access to experienced security leadership, and is the author of <span className="text-[#10243D] font-semibold">The AI Shield</span>.</p>
+          <Link to="/about" data-testid="founder-about-link" className="mt-10 inline-flex items-center gap-2 font-semibold text-[#10243D] link-underline pb-1">More about Parvez <ArrowUpRight size={16} /></Link>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+);
+
+export const BookFeature = () => (
+  <section data-testid="book-feature-section" className="relative py-24 lg:py-32 px-5 sm:px-8 bg-[#F3F6F9] overflow-hidden">
+    <div className="absolute inset-0 hex-grid-dark" />
+    <div className="relative max-w-7xl mx-auto grid lg:grid-cols-12 gap-14 items-center">
+      <div className="lg:col-span-7 order-2 lg:order-1">
+        <SectionHead eyebrow="The published book" title="The AI Shield." text="A practical guide for leaders and professionals on staying secure in an AI-driven world, now extended into corporate cybersecurity awareness workshops for your teams." />
+        <Reveal delay={0.1} className="mt-10 flex flex-col sm:flex-row gap-3">
+          <Link to="/the-ai-shield" data-testid="book-feature-learn-btn" className="inline-flex items-center justify-center gap-2 bg-[#10243D] text-white font-semibold px-7 py-4 rounded-full hover:bg-[#1F4265] transition-colors">Discover the book <ArrowUpRight size={18} /></Link>
+          <Link to="/contact?service=Awareness%20Workshop" data-testid="book-feature-workshop-btn" className="inline-flex items-center justify-center gap-2 border border-[#10243D]/25 text-[#10243D] font-semibold px-7 py-4 rounded-full hover:bg-white transition-colors">Book a workshop</Link>
+        </Reveal>
+      </div>
+      <Reveal className="lg:col-span-5 order-1 lg:order-2 py-6"><BookMockup /></Reveal>
+    </div>
+  </section>
+);
+
+export const useArticles = (limit) => {
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    let live = true;
+    api.get("/articles", { params: { limit } })
+      .then((r) => { if (live) setItems(Array.isArray(r.data) ? r.data : []); })
+      .catch(() => { if (live) setItems([]); });
+    return () => { live = false; };
+  }, [limit]);
+  return items;
+};
+
+export const LatestInsights = () => {
+  const items = useArticles(3);
+  return (
+    <section data-testid="latest-insights-section" className="py-24 lg:py-32 px-5 sm:px-8 bg-white">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <SectionHead eyebrow="Latest insights" title="Perspectives for security-minded leaders." />
+          <Link to="/insights" data-testid="insights-view-all-link" className="link-underline text-[#10243D] font-semibold pb-1 self-start lg:self-auto">All insights</Link>
+        </div>
+        <div className="mt-14 grid md:grid-cols-3 gap-10">
+          {items === null && [0, 1, 2].map((i) => <div key={i} className="h-56 rounded-xl bg-[#F3F6F9] animate-pulse" />)}
+          {items?.length === 0 && <p className="text-[#4A5D75]">New insights are coming soon.</p>}
+          {items?.map((a, i) => <Reveal key={a.slug} delay={i * 0.08}><ArticleCard a={a} i={i} /></Reveal>)}
+        </div>
+      </div>
+    </section>
+  );
+};

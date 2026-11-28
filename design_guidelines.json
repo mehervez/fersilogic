@@ -1,0 +1,208 @@
+{
+  "theme": {
+    "mode": "light-with-dark-anchors",
+    "background_primary": "#FFFFFF",
+    "background_secondary": "#F3F6F9",
+    "background_dark": "#10243D",
+    "background_card_dark": "#1F4265",
+    "text_primary": "#10243D",
+    "text_muted": "#5A6E85",
+    "text_inverse": "#FFFFFF",
+    "accent_gold": "#D5AE68",
+    "accent_cyan_glow": "#22D3EE",
+    "border_light": "#E2E8F0",
+    "border_dark": "rgba(255, 255, 255, 0.12)"
+  },
+  "typography": {
+    "headings": "Plus Jakarta Sans, Manrope, or Inter with tight tracking (-0.025em), font-semibold to font-extrabold",
+    "subheadings": "font-medium text-slate-600 dark:text-slate-300 text-lg sm:text-xl leading-relaxed",
+    "body": "Inter or system modern sans, text-base leading-relaxed text-slate-700",
+    "overline": "text-xs font-bold uppercase tracking-[0.2em] text-[#D5AE68]",
+    "h1_scale": "text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]",
+    "h2_scale": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#10243D]"
+  },
+  "colors": {
+    "midnight_navy": "#10243D",
+    "corporate_blue": "#1F4265",
+    "muted_gold": "#D5AE68",
+    "light_grey": "#F3F6F9",
+    "pure_white": "#FFFFFF",
+    "signal_cyan": "#06B6D4"
+  },
+  "brand_identity": {
+    "name": "FersiLogic",
+    "tagline": "Security Leadership. Business Confidence. Digital Trust.",
+    "founder": "Parvez Chhapgar",
+    "tenure": "27+ Years Global Cybersecurity & CISO Leadership",
+    "logo_concept": "Hexagonal blue circuit prism SVG with modern geometric wordmark FersiLogic and gold security spark accent"
+  },
+  "layout_and_navigation": {
+    "header": {
+      "type": "sticky z-50 backdrop-blur-xl bg-white/85 border-b border-slate-200/80 dark:bg-[#10243D]/90 dark:border-white/10",
+      "items": ["Home", "Services", "Industries", "About", "Insights", "The AI Shield", "Contact"],
+      "cta": "BOOK A CONSULTATION",
+      "data_testids": {
+        "nav_container": "header-navbar",
+        "nav_cta": "nav-book-consultation-btn",
+        "nav_mobile_toggle": "nav-mobile-menu-btn"
+      }
+    },
+    "spacing_rules": "Generous executive spacing (py-20 to py-28 on sections, max-w-7xl mx-auto px-6 sm:px-8). Avoid cramped cards; containers with borders must have internal padding p-6 to p-8."
+  },
+  "homepage_sections": [
+    {
+      "name": "Hero Section",
+      "type": "kinetic_editorial_hero",
+      "content": "Kinetic headline with masked line-by-line reveal: 'Security Leadership. Business Confidence. Digital Trust.' Subtitle: 'Strategic Virtual CISO and enterprise advisory by 27+ year veteran Parvez Chhapgar. Transform cybersecurity from operational friction into board-level advantage.'",
+      "actions": ["Book a Consultation", "Explore Services", "The AI Shield Book"],
+      "visual": "Interactive hexagonal circuit canvas / interactive subtle shield mesh in Midnight Navy & Cyan, executive boardroom atmospheric backdrop"
+    },
+    {
+      "name": "Trust Strip & Metric Marquee",
+      "type": "editorial_ribbon_marquee",
+      "content": "27+ Years Cybersecurity Leadership | 150+ Boardroom Engagements | ISO 27001 & SOC 2 Audits | AI Governance Frameworks | Virtual CISO Advisory | Fortune 500 & Scale-up Trust"
+    },
+    {
+      "name": "Executive Challenges",
+      "type": "contrast_problem_statement_grid",
+      "cards": [
+        "CISO Talent Shortage & Executive Gap",
+        "Accelerating AI Ingestion & Unknown Vectors",
+        "Audit Anxiety: ISO 27001, SOC 2, HIPAA, DORA",
+        "Investor & Enterprise Deal Diligence Delays"
+      ]
+    },
+    {
+      "name": "Four Strategic Pillars",
+      "type": "tetris_pillar_grid",
+      "pillars": [
+        {"title": "Protect", "desc": "Battle-tested architecture, zero-trust hygiene and attack surface reduction."},
+        {"title": "Govern", "desc": "Executive policy, AI safety boundaries, and clear risk mitigation frameworks."},
+        {"title": "Comply", "desc": "Fast-tracked ISO 27001, SOC 2 Type II, GDPR, and NIS2 audit readiness."},
+        {"title": "Build Trust", "desc": "Instill digital trust that unlocks multi-million enterprise contracts."}
+      ]
+    },
+    {
+      "name": "Core Service Bento",
+      "type": "asymmetric_bento_grid",
+      "services": [
+        {"id": "vciso", "title": "Virtual CISO (vCISO)", "featured": true},
+        {"id": "iso-compliance", "title": "ISO 27001 & Compliance Roadmaps", "featured": false},
+        {"id": "soc2", "title": "SOC 2 Type I & II Readiness", "featured": false},
+        {"id": "privacy", "title": "Data Privacy & GDPR/CCPA Operations", "featured": false},
+        {"id": "ai-gov", "title": "Enterprise AI Governance & LLM Risk", "featured": true},
+        {"id": "audit-risk", "title": "Security Audits & Boardroom Risk Scoring", "featured": false}
+      ]
+    },
+    {
+      "name": "Industries We Secure",
+      "type": "tabbed_industry_matrix",
+      "sectors": ["Fintech & Banking", "Healthtech & Bio", "SaaS & Cloud Enterprises", "Critical Infrastructure & Manufacturing"]
+    },
+    {
+      "name": "Advisory Packages",
+      "type": "three_tier_packages_no_price",
+      "packages": [
+        {"name": "Foundational vCISO", "cadence": "Quarterly & Fractional", "action": "Request a Proposal"},
+        {"name": "Growth & Audit Acceleration", "cadence": "Dedicated monthly mandate", "action": "Request a Proposal"},
+        {"name": "Strategic Enterprise Shield", "cadence": "Comprehensive Board & M&A advisory", "action": "Request a Proposal"}
+      ]
+    },
+    {
+      "name": "Founder Profile & Experience",
+      "type": "editorial_split_feature",
+      "founder": "Parvez Chhapgar",
+      "details": "27+ years driving global enterprise resilience, security transformations, and executive cyber governance. Author of 'The AI Shield'.",
+      "stats": ["27+ Years", "Zero Breach Audits", "Global Reach"]
+    },
+    {
+      "name": "The AI Shield Feature",
+      "type": "book_and_workshops_spotlight",
+      "book_title": "The AI Shield: Executive Frameworks for Safe Artificial Intelligence",
+      "features": ["Executive Masterclasses", "LLM Vulnerability Audits", "Board AI Policy Template"],
+      "action": "Download Executive Brief & Preview Chapter"
+    },
+    {
+      "name": "Latest Insights & DB Articles",
+      "type": "editorial_insights_feed",
+      "note": "Connect to FastAPI backend /api/articles with fallback seed data for instant reliability."
+    },
+    {
+      "name": "Final CTA & Footer",
+      "type": "high_contrast_deep_navy_footer",
+      "cta": "Schedule Confidential Boardroom Discovery",
+      "footer_sections": ["Solutions", "Company", "Compliance & Legal", "Direct Dispatch"]
+    }
+  ],
+  "pages": {
+    "Home": "/",
+    "Services": "/services",
+    "Virtual_CISO": "/services/virtual-ciso",
+    "ISO_Compliance": "/services/iso-compliance",
+    "SOC2": "/services/soc2",
+    "Privacy": "/services/privacy",
+    "AI_Governance": "/services/ai-governance",
+    "Audit_Risk": "/services/audit-risk",
+    "Industries": "/industries",
+    "About": "/about",
+    "Insights": "/insights",
+    "The_AI_Shield": "/ai-shield",
+    "Contact": "/contact",
+    "Privacy_Notice": "/privacy-notice",
+    "Terms": "/terms",
+    "Admin_Portal": "/admin"
+  },
+  "interactive_flows": {
+    "contact_form": {
+      "fields": ["full_name", "work_email", "company_name", "service_interest", "preferred_date", "preferred_time_slot", "message"],
+      "calendly_fallback": "https://calendly.com/fersilogic-advisory/cybersecurity-discovery",
+      "backend_endpoint": "/api/enquiries",
+      "testids": {
+        "form": "contact-consultation-form",
+        "submit": "contact-submit-btn",
+        "success": "contact-success-state"
+      }
+    },
+    "admin_console": {
+      "path": "/admin",
+      "credentials_hint": "admin@fersilogic.com / FersiSecure2026!",
+      "features": ["Login modal/view", "Insights article creator/editor", "Inbound Consultation Enquiries dashboard"]
+    }
+  },
+  "image_urls": {
+    "boardroom_hero": {
+      "url": "https://images.unsplash.com/photo-1779700210487-a01758a3c55a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MTN8MHwxfHNlYXJjaHwxfHxjb3Jwb3JhdGUlMjBjeWJlcnNlY3VyaXR5JTIwZXhlY3V0aXZlJTIwYm9hcmRyb29tfGVufDB8fHx8MTc5NTg2ODIzNnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Panoramic Executive Boardroom with Sunset City View",
+      "placement": "Hero background subtle texture or About leadership context"
+    },
+    "founder_portrait": {
+      "url": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMGV4ZWN1dGl2ZSUyMGxlYWRlciUyMHBvcnRyYWl0fGVufDB8fHx8MTc5NTg2ODIzNnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Parvez Chhapgar - Founder & Principal Virtual CISO",
+      "placement": "Founder profile section and About page"
+    },
+    "ai_shield_book": {
+      "url": "https://images.unsplash.com/photo-1641154748135-8032a61a3f80?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwxfHxib29rJTIwaGFyZGNvdmVyJTIwbW9kZXJuJTIwY292ZXIlMjBkZXNpZ258ZW58MHx8fHwxNzk1ODY4MjM2fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "The AI Shield - Executive Cybersecurity Hardcover Book",
+      "placement": "The AI Shield section and dedicated /ai-shield page"
+    },
+    "executive_collaboration": {
+      "url": "https://images.unsplash.com/photo-1758691736424-4b4273948341?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MTN8MHwxfHNlYXJjaHw0fHxjb3Jwb3JhdGUlMjBjeWJlcnNlY3VyaXR5JTIwZXhlY3V0aXZlJTIwYm9hcmRyb29tfGVufDB8fHx8MTc5NTg2ODIzNnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Cybersecurity Executive Briefing Session",
+      "placement": "Audit & Risk or Services overview section"
+    }
+  },
+  "motion_and_effects": {
+    "smooth_scroll": "Lenis or lightweight momentum scroll with smooth CSS behavior",
+    "hero_animation": "Masked staggered line reveal for H1 using framer-motion",
+    "shield_canvas": "Lightweight HTML5 Canvas interactive particle/hexagonal security mesh",
+    "marquee": "Continuous smooth drift ribbon using CSS translate keyframe or framer-motion",
+    "hover_elevations": "border-slate-300 shadow-xl -translate-y-1 transition-all duration-300"
+  },
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Never use generic hacker green/neon or cheesy stock terminal screens; strictly adhere to Midnight Navy (#10243D), Corporate Blue (#1F4265), and Muted Gold (#D5AE68).",
+    "Ensure the sticky header has optical glassmorphism with high opacity (bg-white/90 or bg-[#10243D]/95) so content never clashes when scrolling underneath.",
+    "Implement data-testid on every interactive button, link, form input, tab trigger, and card CTA (e.g. data-testid='cta-book-consultation', data-testid='contact-name-input').",
+    "All packages must NOT list dollar prices. They must trigger 'Request a proposal' which opens or scrolls to the consultation booking form prefilled with the package name.",
+    "Support full end-to-end user navigation across all designated pages with shared Layout, consistent footer, and active tab indicators."
+  ]
+}

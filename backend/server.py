@@ -1,116 +1,431 @@
-import asyncio
-from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
 from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, DESCENDING, IndexModel
-import os
-import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+import asyncio
+import os
+import re
+import logging
+from html import escape
+from contextlib import suppress
+from datetime import datetime, timezone, timedelta
+from typing import Annotated, Optional, List
 
-# One entry per collection: every field a route filters, sorts or dedupes on. Add the index in the same edit as the query.
+import bcrypt
+import jwt
+from bson import ObjectId
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, BackgroundTasks
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, Field, EmailStr, BeforeValidator, ConfigDict
+from pymongo import ASCENDING, DESCENDING, IndexModel
+from starlette.middleware.cors import CORSMiddleware
+
+from email_service import send_email
+from seed_data import SAMPLE_ARTICLES
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+client = AsyncIOMotorClient(os.environ['MONGO_URL'])
+db = client[os.environ['DB_NAME']]
+JWT_SECRET = os.environ["JWT_SECRET"]
+JWT_ALG = "HS256"
+OWNER_EMAIL = os.environ["OWNER_EMAIL"]
+
 INDEXES: dict[str, list[IndexModel]] = {
-    "status_checks": [
-        IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
+    "users": [IndexModel([("email", ASCENDING)], name="email", unique=True)],
+    "login_attempts": [IndexModel([("identifier", ASCENDING)], name="identifier")],
+    "articles": [
+        IndexModel([("slug", ASCENDING)], name="slug", unique=True),
+        IndexModel([("published", ASCENDING), ("created_at", DESCENDING)], name="pub_created"),
+    ],
+    "enquiries": [
+        IndexModel([("created_at", DESCENDING)], name="created_desc"),
+        IndexModel([("ip", ASCENDING), ("created_at", DESCENDING)], name="ip_created"),
     ],
 }
 
 
 async def ensure_indexes() -> None:
     for collection, models in INDEXES.items():
-        for model in models:  # one at a time so a bad spec skips only itself
+        for model in models:
             try:
                 await db[collection].create_indexes([model])
-            except Exception as exc:  # never block boot on an index; the log line names what to fix
-                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
-
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+            except Exception as exc:
+                logger.error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+# ---------- Mongo base models ----------
+PyObjectId = Annotated[str, BeforeValidator(lambda v: str(v) if isinstance(v, ObjectId) else v)]
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
+class BaseDocument(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+
+    @classmethod
+    def from_mongo(cls, doc: dict):
+        return cls.model_validate(doc)
+
+    def to_mongo(self) -> dict:
+        data = self.model_dump(by_alias=True, exclude={"id"})
+        if self.id:
+            data["_id"] = ObjectId(self.id)
+        return data
+
+
+def oid(value: str) -> ObjectId:
+    if not ObjectId.is_valid(value):
+        raise HTTPException(404, "Not found")
+    return ObjectId(value)
+
+
+def client_ip(request: Request) -> str:
+    cf = request.headers.get("cf-connecting-ip")
+    if cf:
+        return cf.strip()
+    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    if hops:
+        # ingress appends: <client>, <cdn edge>, <load balancer>; anything earlier is client-supplied
+        return hops[-3] if len(hops) >= 3 else hops[0]
+    return request.client.host if request.client else "unknown"
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class Article(BaseDocument):
+    slug: str
+    title: str
+    category: str = "Insights"
+    excerpt: str = ""
+    content: str = ""
+    read_minutes: int = 5
+    published: bool = True
+    created_at: str = Field(default_factory=now_iso)
+    updated_at: str = Field(default_factory=now_iso)
+
+
+class ArticleIn(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    slug: Optional[str] = None
+    category: str = Field(default="Insights", max_length=60)
+    excerpt: str = Field(default="", max_length=400)
+    content: str = Field(default="", max_length=50000)
+    read_minutes: int = Field(default=5, ge=1, le=60)
+    published: bool = True
+
+
+class Enquiry(BaseDocument):
+    name: str
+    email: EmailStr
+    company: str = ""
+    role: str = ""
+    service: str = ""
+    package: str = ""
+    preferred_date: str = ""
+    preferred_time: str = ""
+    message: str = ""
+    status: str = "new"
+    email_status: str = "pending"
+    created_at: str = Field(default_factory=now_iso)
+
+
+class EnquiryIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    company: str = Field(default="", max_length=160)
+    role: str = Field(default="", max_length=120)
+    service: str = Field(default="", max_length=120)
+    package: str = Field(default="", max_length=120)
+    preferred_date: str = Field(default="", max_length=20)
+    preferred_time: str = Field(default="", max_length=40)
+    message: str = Field(default="", max_length=4000)
+    consent: bool
+
+
+class StatusIn(BaseModel):
+    status: str = Field(pattern="^(new|contacted|closed)$")
+
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str
+
+
+# ---------- Auth ----------
+def hash_password(p: str) -> str:
+    return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
+
+
+def verify_password(p: str, h: str) -> bool:
+    return bcrypt.checkpw(p.encode(), h.encode())
+
+
+def make_token(user_id: str, kind: str, delta: timedelta, email: str = "") -> str:
+    payload = {"sub": user_id, "type": kind, "exp": datetime.now(timezone.utc) + delta}
+    if email:
+        payload["email"] = email
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALG)
+
+
+def set_cookie(resp: Response, key: str, value: str, max_age: int):
+    resp.set_cookie(key=key, value=value, httponly=True, secure=True, samesite="lax", max_age=max_age, path="/")
+
+
+def public_user(u: dict) -> dict:
+    return {"id": str(u["_id"]), "email": u["email"], "name": u.get("name", "Admin"), "role": u.get("role", "admin")}
+
+
+async def get_admin(request: Request) -> dict:
+    token = request.cookies.get("access_token")
+    auth = request.headers.get("Authorization", "")
+    if not token and auth.startswith("Bearer "):
+        token = auth[7:]
+    if not token:
+        raise HTTPException(401, "Not authenticated")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALG])
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(401, "Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid token")
+    if payload.get("type") != "access":
+        raise HTTPException(401, "Invalid token type")
+    user = await db.users.find_one({"_id": oid(payload.get("sub", ""))})
+    if not user or user.get("role") != "admin":
+        raise HTTPException(403, "Forbidden")
+    return public_user(user)
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+api = APIRouter(prefix="/api")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    if request.url.path.startswith(("/api/admin", "/api/auth")):
+        resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@api.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "FersiLogic API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api.post("/auth/login")
+async def login(body: LoginIn, request: Request, response: Response):
+    email = body.email.lower()
+    ident = f"{client_ip(request)}:{email}"
+    att = await db.login_attempts.find_one({"identifier": ident})
+    if att and att.get("count", 0) >= 5 and att.get("locked_until", "") > now_iso():
+        raise HTTPException(429, "Too many attempts. Try again in 15 minutes.")
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(body.password, user["password_hash"]):
+        count = (att or {}).get("count", 0) + 1
+        locked = (datetime.now(timezone.utc) + timedelta(minutes=15)).isoformat() if count >= 5 else ""
+        await db.login_attempts.update_one({"identifier": ident}, {"$set": {"count": count, "locked_until": locked}}, upsert=True)
+        raise HTTPException(401, "Invalid email or password")
+    await db.login_attempts.delete_many({"identifier": ident})
+    uid = str(user["_id"])
+    set_cookie(response, "access_token", make_token(uid, "access", timedelta(minutes=15), email), 900)
+    set_cookie(response, "refresh_token", make_token(uid, "refresh", timedelta(days=7)), 604800)
+    return public_user(user)
 
-# Include the router in the main app
-app.include_router(api_router)
 
+@api.post("/auth/refresh")
+async def refresh(request: Request, response: Response):
+    token = request.cookies.get("refresh_token")
+    if not token:
+        raise HTTPException(401, "No refresh token")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALG])
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid refresh token")
+    if payload.get("type") != "refresh":
+        raise HTTPException(401, "Invalid token type")
+    user = await db.users.find_one({"_id": oid(payload.get("sub", ""))})
+    if not user:
+        raise HTTPException(401, "User not found")
+    set_cookie(response, "access_token", make_token(str(user["_id"]), "access", timedelta(minutes=15), user["email"]), 900)
+    return public_user(user)
+
+
+@api.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token", path="/", secure=True, samesite="lax", httponly=True)
+    response.delete_cookie("refresh_token", path="/", secure=True, samesite="lax", httponly=True)
+    return {"ok": True}
+
+
+@api.get("/auth/me")
+async def me(user=Depends(get_admin)):
+    return user
+
+
+# ---------- Articles ----------
+def slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:80]
+
+
+@api.get("/articles", response_model=List[Article])
+async def list_articles(limit: int = 50):
+    docs = await db.articles.find({"published": True}).sort("created_at", -1).limit(min(limit, 100)).to_list(100)
+    return [Article.from_mongo(d) for d in docs]
+
+
+@api.get("/articles/{slug}", response_model=Article)
+async def get_article(slug: str):
+    doc = await db.articles.find_one({"slug": slug, "published": True})
+    if not doc:
+        raise HTTPException(404, "Article not found")
+    return Article.from_mongo(doc)
+
+
+@api.get("/admin/articles", response_model=List[Article])
+async def admin_articles(_=Depends(get_admin)):
+    docs = await db.articles.find({}).sort("created_at", -1).to_list(500)
+    return [Article.from_mongo(d) for d in docs]
+
+
+@api.post("/admin/articles", response_model=Article)
+async def create_article(body: ArticleIn, _=Depends(get_admin)):
+    slug = slugify(body.slug or body.title)
+    if await db.articles.find_one({"slug": slug}):
+        raise HTTPException(409, "An article with this slug already exists")
+    art = Article(**body.model_dump(exclude={"slug"}), slug=slug)
+    res = await db.articles.insert_one(art.to_mongo())
+    art.id = str(res.inserted_id)
+    return art
+
+
+@api.put("/admin/articles/{article_id}", response_model=Article)
+async def update_article(article_id: str, body: ArticleIn, _=Depends(get_admin)):
+    slug = slugify(body.slug or body.title)
+    clash = await db.articles.find_one({"slug": slug, "_id": {"$ne": oid(article_id)}})
+    if clash:
+        raise HTTPException(409, "An article with this slug already exists")
+    data = {**body.model_dump(exclude={"slug"}), "slug": slug, "updated_at": now_iso()}
+    doc = await db.articles.find_one_and_update({"_id": oid(article_id)}, {"$set": data}, return_document=True)
+    if not doc:
+        raise HTTPException(404, "Article not found")
+    return Article.from_mongo(doc)
+
+
+@api.delete("/admin/articles/{article_id}")
+async def delete_article(article_id: str, _=Depends(get_admin)):
+    res = await db.articles.delete_one({"_id": oid(article_id)})
+    if not res.deleted_count:
+        raise HTTPException(404, "Article not found")
+    return {"ok": True}
+
+
+# ---------- Enquiries ----------
+def enquiry_email_html(e: Enquiry) -> str:
+    rows = [("Name", e.name), ("Email", e.email), ("Company", e.company), ("Role", e.role),
+            ("Service", e.service), ("Package", e.package), ("Preferred date", e.preferred_date),
+            ("Preferred time", e.preferred_time)]
+    cells = "".join(
+        f'<tr><td style="padding:6px 12px 6px 0;color:#5A6E85;font-size:13px">{k}</td>'
+        f'<td style="padding:6px 0;color:#10243D;font-size:14px">{escape(v or "-")}</td></tr>' for k, v in rows)
+    msg = escape(e.message or "-").replace("\n", "<br>")
+    return (f'<table role="presentation" width="100%"><tr><td style="padding:24px;font-family:Arial,sans-serif;background:#F3F6F9">'
+            f'<table role="presentation" width="100%" style="background:#ffffff;border-top:4px solid #D5AE68"><tr><td style="padding:24px">'
+            f'<p style="margin:0 0 16px;font-size:18px;color:#10243D"><strong>New consultation enquiry</strong></p>'
+            f'<table role="presentation">{cells}</table>'
+            f'<p style="margin:16px 0 4px;color:#5A6E85;font-size:13px">Message</p>'
+            f'<p style="margin:0;color:#10243D;font-size:14px">{msg}</p>'
+            f'<p style="margin:24px 0 0;font-size:12px;color:#5A6E85">Sent by {escape(os.environ["EMAIL_FROM_NAME"])} website. '
+            f'Reply directly to <a href="mailto:{escape(e.email)}">{escape(e.email)}</a>.</p>'
+            f'</td></tr></table></td></tr></table>')
+
+
+async def notify_owner(enquiry_id: str, e: Enquiry):
+    try:
+        await send_email(to=OWNER_EMAIL, subject=f"New FersiLogic enquiry from {e.name[:60]}", html=enquiry_email_html(e))
+        status = "sent"
+    except Exception as exc:
+        logger.error("Enquiry email failed: %s", exc)
+        status = "failed"
+    await db.enquiries.update_one({"_id": ObjectId(enquiry_id)}, {"$set": {"email_status": status}})
+
+
+@api.post("/enquiries")
+async def create_enquiry(body: EnquiryIn, request: Request, tasks: BackgroundTasks):
+    if not body.consent:
+        raise HTTPException(400, "Consent is required")
+    ip = client_ip(request)
+    since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    if await db.enquiries.count_documents({"ip": ip, "created_at": {"$gt": since}}) >= 5:
+        raise HTTPException(429, "Too many enquiries. Please try again later or email us directly.")
+    e = Enquiry(**body.model_dump(exclude={"consent"}))
+    doc = e.to_mongo()
+    doc["ip"] = ip
+    res = await db.enquiries.insert_one(doc)
+    tasks.add_task(notify_owner, str(res.inserted_id), e)
+    return {"ok": True, "id": str(res.inserted_id)}
+
+
+@api.get("/admin/enquiries", response_model=List[Enquiry])
+async def admin_enquiries(_=Depends(get_admin)):
+    docs = await db.enquiries.find({}, {"ip": 0}).sort("created_at", -1).to_list(1000)
+    return [Enquiry.from_mongo(d) for d in docs]
+
+
+@api.patch("/admin/enquiries/{enquiry_id}", response_model=Enquiry)
+async def update_enquiry(enquiry_id: str, body: StatusIn, _=Depends(get_admin)):
+    doc = await db.enquiries.find_one_and_update({"_id": oid(enquiry_id)}, {"$set": {"status": body.status}},
+                                                 projection={"ip": 0}, return_document=True)
+    if not doc:
+        raise HTTPException(404, "Enquiry not found")
+    return Enquiry.from_mongo(doc)
+
+
+@api.delete("/admin/enquiries/{enquiry_id}")
+async def delete_enquiry(enquiry_id: str, _=Depends(get_admin)):
+    res = await db.enquiries.delete_one({"_id": oid(enquiry_id)})
+    if not res.deleted_count:
+        raise HTTPException(404, "Enquiry not found")
+    return {"ok": True}
+
+
+app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=[os.environ["FRONTEND_URL"], "http://localhost:3000"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+
+async def seed():
+    email = os.environ["ADMIN_EMAIL"].lower()
+    if not await db.users.find_one({"email": email}):
+        await db.users.insert_one({"email": email, "password_hash": hash_password(os.environ["ADMIN_PASSWORD"]),
+                                   "name": "Admin", "role": "admin", "created_at": now_iso()})
+    if await db.articles.count_documents({}) == 0:
+        base = datetime.now(timezone.utc)
+        for i, a in enumerate(SAMPLE_ARTICLES):
+            ts = (base - timedelta(days=7 * i)).isoformat()
+            await db.articles.insert_one(Article(**a, created_at=ts, updated_at=ts).to_mongo())
+
 
 @app.on_event("startup")
-async def start_index_build():
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+async def startup():
+    await ensure_indexes()
+    await seed()
+
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
-    app.state.index_task.cancel()  # stop a build still running before its client closes
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
+async def shutdown():
     client.close()

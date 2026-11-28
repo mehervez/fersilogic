@@ -1,56 +1,48 @@
-import { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import { Layout } from "@/components/site/Layout";
+import Home from "@/pages/Home";
+import { ServicesPage, ServiceDetail, IndustriesPage } from "@/pages/Services";
+import { AboutPage, AIShieldPage } from "@/pages/About";
+import { InsightsPage, ArticlePage } from "@/pages/Insights";
+import ContactPage from "@/pages/Contact";
+import { PrivacyNoticePage, TermsPage } from "@/pages/Legal";
+import AdminLogin from "@/pages/admin/AdminLogin";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import { SERVICES } from "@/data/site";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+const NotFound = () => (
+  <div data-testid="not-found-page" className="max-w-3xl mx-auto px-5 py-32">
+    <p className="eyebrow text-[#D5AE68]">404</p>
+    <h1 className="mt-4 font-display text-5xl font-extrabold">Page not found</h1>
+    <Link to="/" className="mt-8 inline-block link-underline font-semibold">Return home</Link>
+  </div>
+);
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/services" element={<ServicesPage />} />
+          {SERVICES.map((s) => <Route key={s.slug} path={`/${s.slug}`} element={<ServiceDetail slug={s.slug} />} />)}
+          <Route path="/industries" element={<IndustriesPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/insights" element={<InsightsPage />} />
+          <Route path="/insights/:slug" element={<ArticlePage />} />
+          <Route path="/the-ai-shield" element={<AIShieldPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy-notice" element={<PrivacyNoticePage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+      </Routes>
+      <Toaster position="top-center" richColors />
+    </BrowserRouter>
   );
 }
 
