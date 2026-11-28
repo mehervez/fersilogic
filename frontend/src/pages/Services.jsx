@@ -3,6 +3,7 @@ import { Check, ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal, SectionHead } from "@/components/site/Reveal";
 import { FinalCTA } from "@/components/site/FinalCTA";
+import { ChecklistOffer } from "@/components/site/ChecklistOffer";
 import { ServicesBento, Packages, IndustriesGrid } from "@/components/home/Offer";
 import { SERVICES } from "@/data/site";
 
@@ -73,6 +74,7 @@ export function ServiceDetail({ slug }) {
           </div>
         </div>
       </section>
+      {slug === "iso-compliance" && <ChecklistOffer />}
       <section className="py-24 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto">
           <SectionHead eyebrow="Related services" title="Often combined with." />

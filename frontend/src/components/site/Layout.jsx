@@ -5,7 +5,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 
 export const Layout = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
@@ -17,7 +17,10 @@ export const Layout = () => {
   useEffect(() => {
     window.__lenis?.scrollTo(0, { immediate: true });
     window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) return undefined;
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 400);
+    return () => clearTimeout(t);
+  }, [pathname, hash]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

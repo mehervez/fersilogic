@@ -8,9 +8,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHero } from "@/components/site/PageHero";
+import { SectionHead } from "@/components/site/Reveal";
 import { api, apiError } from "@/lib/api";
 import { SERVICES, PACKAGES, TIME_SLOTS, CALENDLY_URL, CONTACT_EMAIL } from "@/data/site";
 
+const CALENDLY_EMBED = `${CALENDLY_URL}?embed_domain=${window.location.hostname}&embed_type=Inline&hide_gdpr_banner=1&primary_color=1f4265`;
 const SERVICE_OPTIONS = [...SERVICES.map((s) => s.title), "Awareness Workshop", "The AI Shield Book", "Not sure yet"];
 const Label = ({ children, htmlFor }) => <label htmlFor={htmlFor} className="block text-sm font-medium text-[#10243D] mb-2">{children}</label>;
 
@@ -100,7 +102,7 @@ export default function ContactPage() {
                 <CalendarDays className="text-[#D5AE68]" size={28} />
                 <h3 className="mt-6 font-display text-2xl font-bold">Prefer to pick a slot now?</h3>
                 <p className="mt-3 text-slate-300 text-[15px]">Book a 30-minute introductory call directly in the calendar.</p>
-                <a href={CALENDLY_URL} target="_blank" rel="noreferrer" data-testid="contact-calendly-btn" className="mt-6 inline-flex items-center gap-2 bg-[#D5AE68] text-[#10243D] font-semibold px-6 py-3 rounded-full hover:bg-[#e2c084] transition-colors">Open Calendly</a>
+                <a href="#book-a-slot" data-testid="contact-calendly-btn" className="mt-6 inline-flex items-center gap-2 bg-[#D5AE68] text-[#10243D] font-semibold px-6 py-3 rounded-full hover:bg-[#e2c084] transition-colors">See available times</a>
               </div>
             </div>
             <div className="rounded-2xl border border-slate-200 p-8">
@@ -110,6 +112,15 @@ export default function ContactPage() {
               <p className="mt-4 text-sm text-[#4A5D75]">We typically respond within one business day.</p>
             </div>
           </aside>
+        </div>
+      </section>
+      <section id="book-a-slot" data-testid="calendly-embed-section" className="px-5 sm:px-8 pb-24 scroll-mt-24">
+        <div className="max-w-7xl mx-auto">
+          <SectionHead eyebrow="Book instantly" title="Pick a time that suits you." text="Choose a slot for a 30-minute introductory call. You'll receive a calendar invitation straight away." />
+          <div className="mt-10 rounded-2xl border border-slate-200 overflow-hidden bg-white">
+            <iframe title="Book a 30-minute call with FersiLogic" data-testid="calendly-inline-embed" src={CALENDLY_EMBED} loading="lazy" className="w-full h-[1000px] md:h-[720px] border-0" />
+          </div>
+          <p className="mt-4 text-sm text-[#4A5D75]">Calendar not loading? <a href={CALENDLY_URL} target="_blank" rel="noreferrer" data-testid="calendly-fallback-link" className="underline text-[#10243D]">Open it in a new tab</a>.</p>
         </div>
       </section>
     </div>

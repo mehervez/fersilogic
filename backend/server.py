@@ -24,6 +24,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from email_service import send_email
 from seed_data import SAMPLE_ARTICLES
+from checklist_pdf import build_checklist_pdf, FILENAME as CHECKLIST_FILENAME
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -40,6 +41,10 @@ INDEXES: dict[str, list[IndexModel]] = {
     "articles": [
         IndexModel([("slug", ASCENDING)], name="slug", unique=True),
         IndexModel([("published", ASCENDING), ("created_at", DESCENDING)], name="pub_created"),
+    ],
+    "leads": [
+        IndexModel([("email", ASCENDING)], name="email", unique=True),
+        IndexModel([("ip", ASCENDING), ("updated_at", DESCENDING)], name="ip_updated"),
     ],
     "enquiries": [
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
@@ -144,6 +149,33 @@ class EnquiryIn(BaseModel):
     preferred_date: str = Field(default="", max_length=20)
     preferred_time: str = Field(default="", max_length=40)
     message: str = Field(default="", max_length=4000)
+    consent: bool
+
+
+FREE_EMAIL_DOMAINS = {
+    "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.co.uk", "yahoo.in", "ymail.com", "rocketmail.com",
+    "outlook.com", "outlook.in", "hotmail.com", "hotmail.co.uk", "live.com", "live.in", "msn.com", "icloud.com", "me.com",
+    "mac.com", "aol.com", "proton.me", "protonmail.com", "pm.me", "gmx.com", "gmx.net", "zoho.com", "zohomail.in",
+    "yandex.com", "yandex.ru", "mail.com", "mail.ru", "rediffmail.com", "tutanota.com", "tuta.io", "fastmail.com",
+    "hey.com", "qq.com", "163.com", "mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com",
+    "yopmail.com", "trashmail.com",
+}
+
+
+class Lead(BaseDocument):
+    name: str
+    email: EmailStr
+    company: str = ""
+    resource: str = "ISO 27001 Readiness Checklist"
+    downloads: int = 1
+    created_at: str = Field(default_factory=now_iso)
+    updated_at: str = Field(default_factory=now_iso)
+
+
+class ChecklistIn(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    company: str = Field(default="", max_length=160)
     consent: bool
 
 
@@ -395,6 +427,62 @@ async def delete_enquiry(enquiry_id: str, _=Depends(get_admin)):
     res = await db.enquiries.delete_one({"_id": oid(enquiry_id)})
     if not res.deleted_count:
         raise HTTPException(404, "Enquiry not found")
+    return {"ok": True}
+
+
+# ---------- ISO 27001 checklist lead magnet ----------
+def checklist_lead_email(body: ChecklistIn) -> str:
+    email = body.email.lower()
+    if email.rsplit("@", 1)[1] in FREE_EMAIL_DOMAINS:
+        raise HTTPException(400, "Please use your company email address (personal addresses such as Gmail are not accepted).")
+    return email
+
+
+@api.post("/checklist/request")
+async def request_checklist(body: ChecklistIn, request: Request):
+    if not body.consent:
+        raise HTTPException(400, "Consent is required")
+    email = checklist_lead_email(body)
+    ip = client_ip(request)
+    since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    if await db.leads.count_documents({"ip": ip, "updated_at": {"$gt": since}}) >= 10:
+        raise HTTPException(429, "Too many requests. Please try again later.")
+    existing = await db.leads.find_one({"email": email})
+    if existing:
+        await db.leads.update_one({"_id": existing["_id"]}, {
+            "$set": {"name": body.name, "company": body.company, "updated_at": now_iso(), "ip": ip},
+            "$inc": {"downloads": 1}})
+    else:
+        doc = Lead(name=body.name, email=email, company=body.company).to_mongo()
+        doc["ip"] = ip
+        await db.leads.insert_one(doc)
+    token = make_token(email, "checklist", timedelta(hours=1))
+    return {"ok": True, "download_url": f"/api/checklist/download?token={token}"}
+
+
+@api.get("/checklist/download")
+async def download_checklist(token: str):
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALG])
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "This download link is invalid or has expired. Please request the checklist again.")
+    if payload.get("type") != "checklist":
+        raise HTTPException(401, "Invalid download link")
+    return Response(content=build_checklist_pdf(), media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{CHECKLIST_FILENAME}"'})
+
+
+@api.get("/admin/leads", response_model=List[Lead])
+async def admin_leads(_=Depends(get_admin)):
+    docs = await db.leads.find({}, {"ip": 0}).sort("updated_at", -1).to_list(1000)
+    return [Lead.from_mongo(d) for d in docs]
+
+
+@api.delete("/admin/leads/{lead_id}")
+async def delete_lead(lead_id: str, _=Depends(get_admin)):
+    res = await db.leads.delete_one({"_id": oid(lead_id)})
+    if not res.deleted_count:
+        raise HTTPException(404, "Lead not found")
     return {"ok": True}
 
 

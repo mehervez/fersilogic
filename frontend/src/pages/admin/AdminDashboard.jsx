@@ -40,16 +40,37 @@ const Enquiries = ({ items, reload }) => {
   );
 };
 
+const Leads = ({ items, reload }) => {
+  const remove = async (id) => { if (!window.confirm("Permanently delete this lead?")) return; try { await api.delete(`/admin/leads/${id}`); reload(); } catch (e) { toast.error(apiError(e)); } };
+  if (!items.length) return <p className="py-10 text-[#4A5D75]" data-testid="leads-empty">No checklist downloads yet.</p>;
+  return (
+    <div className="space-y-3" data-testid="leads-list">
+      {items.map((l) => (
+        <div key={l._id} className="bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between gap-4" data-testid={`lead-${l._id}`}>
+          <div>
+            <p className="font-display font-bold">{l.name} <span className="font-normal text-[#4A5D75] text-sm">· {l.company || "—"}</span></p>
+            <a href={`mailto:${l.email}`} className="text-sm text-[#1F4265] underline">{l.email}</a>
+            <p className="mt-1 text-xs text-[#4A5D75]">{l.resource} · {formatDate(l.created_at)} · {l.downloads} download{l.downloads === 1 ? "" : "s"}</p>
+          </div>
+          <button onClick={() => remove(l._id)} className="h-10 w-10 shrink-0 grid place-items-center rounded-full border border-slate-200 hover:bg-red-50" data-testid={`lead-delete-${l._id}`} aria-label="Delete"><Trash2 size={16} /></button>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export default function AdminDashboard() {
   const [user] = useAdmin();
   const nav = useNavigate();
   const [enquiries, setEnquiries] = useState([]);
   const [articles, setArticles] = useState([]);
+  const [leads, setLeads] = useState([]);
   const [editing, setEditing] = useState(null);
 
   const load = useCallback(async () => {
     try {
-      const [e, a] = await Promise.all([api.get("/admin/enquiries"), api.get("/admin/articles")]);
+      const [e, a, l] = await Promise.all([api.get("/admin/enquiries"), api.get("/admin/articles"), api.get("/admin/leads")]);
+      setLeads(Array.isArray(l.data) ? l.data : []);
       setEnquiries(Array.isArray(e.data) ? e.data : []);
       setArticles(Array.isArray(a.data) ? a.data : []);
     } catch (err) { toast.error(apiError(err)); }
@@ -76,8 +97,10 @@ export default function AdminDashboard() {
           <TabsList>
             <TabsTrigger value="enquiries" data-testid="admin-tab-enquiries">Enquiries ({enquiries.length})</TabsTrigger>
             <TabsTrigger value="articles" data-testid="admin-tab-articles">Articles ({articles.length})</TabsTrigger>
+            <TabsTrigger value="leads" data-testid="admin-tab-leads">Checklist leads ({leads.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="enquiries" className="mt-6"><Enquiries items={enquiries} reload={load} /></TabsContent>
+          <TabsContent value="leads" className="mt-6"><Leads items={leads} reload={load} /></TabsContent>
           <TabsContent value="articles" className="mt-6">
             <button onClick={() => setEditing({})} data-testid="admin-new-article-btn" className="mb-5 inline-flex items-center gap-2 bg-[#10243D] text-white px-5 py-3 rounded-full font-semibold"><Plus size={16} /> New article</button>
             <div className="space-y-3">

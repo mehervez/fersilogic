@@ -49,7 +49,7 @@ export function AIShieldPage() {
           <div className="lg:col-span-7">
             <p className="eyebrow text-[#D5AE68]">The published book</p>
             <h1 className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold leading-[1]">The AI Shield</h1>
-            <p className="mt-4 text-lg text-[#D5AE68]">by Parvez Chhapgar</p>
+            <p className="mt-4 text-lg text-[#D5AE68]">by Parvez Kersi Chhapgar · AI Cyber Threats and Defense Strategies</p>
             <p className="mt-8 text-base md:text-lg text-slate-300 leading-relaxed max-w-2xl">A practical guide to staying secure and responsible as artificial intelligence reshapes how we live and work. The ideas in the book also power FersiLogic's corporate cybersecurity awareness workshops.</p>
             <p className="mt-4 text-sm text-slate-400">[Placeholder: add book synopsis, ISBN and purchase links.]</p>
             <div className="mt-10 flex flex-col sm:flex-row gap-3">
