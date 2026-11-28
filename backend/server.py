@@ -398,11 +398,12 @@ async def delete_enquiry(enquiry_id: str, _=Depends(get_admin)):
     return {"ok": True}
 
 
+CORS_LIST = [o.strip() for o in os.environ["CORS_ORIGINS"].split(",") if o.strip()]
 app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=[os.environ["FRONTEND_URL"], "http://localhost:3000"],
+    allow_credentials="*" not in CORS_LIST,
+    allow_origins=CORS_LIST,
     allow_methods=["*"],
     allow_headers=["*"],
 )
