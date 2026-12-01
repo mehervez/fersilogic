@@ -107,6 +107,10 @@ export function AIShieldPage() {
               </a>
               <a href={BOOK_AMAZON_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-infographic-buy-btn" aria-label="Buy The AI Shield on Amazon" title="Buy now on Amazon" className="absolute rounded-md ring-2 ring-transparent hover:ring-[#D5AE68] hover:bg-[#D5AE68]/20 focus-visible:ring-[#D5AE68] transition-[box-shadow,background-color] duration-300" style={{ left: "50.6%", top: "86.6%", width: "11%", height: "5.6%" }} />
             </div>
+            <div data-testid="ai-shield-mobile-buy-bar" className="mt-4 grid grid-cols-2 gap-3 md:hidden">
+              <a href={BOOK_AMAZON_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-mobile-buy-amazon" className="inline-flex items-center justify-center gap-2 bg-[#D5AE68] text-[#10243D] font-semibold py-4 rounded-full active:bg-[#e2c084]">Buy on Amazon <ArrowUpRight size={16} /></a>
+              <a href={BOOK_NOTION_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-mobile-buy-notion" className="inline-flex items-center justify-center gap-2 border border-[#10243D]/30 text-[#10243D] font-semibold py-4 rounded-full active:bg-white">Notion Press <ArrowUpRight size={16} /></a>
+            </div>
           </Reveal>
           <div className="mt-8 grid md:grid-cols-3 gap-5">
             {THEMES.map(({ icon: Icon, t, d, ex }, i) => (
