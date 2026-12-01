@@ -8,6 +8,7 @@ import { Logo } from "@/components/site/Logo";
 import { api, apiError, formatDate } from "@/lib/api";
 import { useAdmin } from "./AdminLogin";
 import { ArticleEditor } from "./ArticleEditor";
+import { ReviewsAdmin, GalleryAdmin } from "./BookAdmin";
 
 const Enquiries = ({ items, reload }) => {
   const update = async (id, status) => { try { await api.patch(`/admin/enquiries/${id}`, { status }); reload(); } catch (e) { toast.error(apiError(e)); } };
@@ -95,13 +96,17 @@ export default function AdminDashboard() {
       </header>
       <div className="max-w-6xl mx-auto px-5 py-10">
         <Tabs defaultValue="enquiries">
-          <TabsList>
+          <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="enquiries" data-testid="admin-tab-enquiries">Enquiries ({enquiries.length})</TabsTrigger>
             <TabsTrigger value="articles" data-testid="admin-tab-articles">Articles ({articles.length})</TabsTrigger>
             <TabsTrigger value="leads" data-testid="admin-tab-leads">Checklist leads ({leads.length})</TabsTrigger>
+            <TabsTrigger value="reviews" data-testid="admin-tab-reviews">Book reviews</TabsTrigger>
+            <TabsTrigger value="gallery" data-testid="admin-tab-gallery">Launch gallery</TabsTrigger>
           </TabsList>
           <TabsContent value="enquiries" className="mt-6"><Enquiries items={enquiries} reload={load} /></TabsContent>
           <TabsContent value="leads" className="mt-6"><Leads items={leads} reload={load} /></TabsContent>
+          <TabsContent value="reviews" className="mt-6"><ReviewsAdmin /></TabsContent>
+          <TabsContent value="gallery" className="mt-6"><GalleryAdmin /></TabsContent>
           <TabsContent value="articles" className="mt-6">
             <button onClick={() => setEditing({})} data-testid="admin-new-article-btn" className="mb-5 inline-flex items-center gap-2 bg-[#10243D] text-white px-5 py-3 rounded-full font-semibold"><Plus size={16} /> New article</button>
             <div className="space-y-3">

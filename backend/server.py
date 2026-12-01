@@ -24,6 +24,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from email_service import send_email
 from seed_data import SAMPLE_ARTICLES
+from book_routes import build_router as build_book_router
 from checklist_pdf import build_checklist_pdf, score_quiz, QUIZ, QUIZ_LEN, FILENAME as CHECKLIST_FILENAME
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -589,6 +590,7 @@ async def delete_lead(lead_id: str, _=Depends(get_admin)):
 
 CORS_LIST = [o.strip() for o in os.environ["CORS_ORIGINS"].split(",") if o.strip()]
 app.include_router(api)
+app.include_router(build_book_router(db, get_admin))
 app.add_middleware(
     CORSMiddleware,
     allow_credentials="*" not in CORS_LIST,

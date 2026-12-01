@@ -6,6 +6,7 @@ import { Reveal, SectionHead } from "@/components/site/Reveal";
 import { FounderFrame } from "@/components/site/FounderFrame";
 import { BookMockup } from "@/components/site/BookMockup";
 import { FinalCTA } from "@/components/site/FinalCTA";
+import { ReaderReviews, LaunchGallery } from "@/components/site/BookExtras";
 
 const HIGHLIGHTS = [
   "27+ years across IT Services, ITES, BPO, software development and IT consulting",
@@ -90,6 +91,7 @@ export function AIShieldPage() {
               <a href={BOOK_NOTION_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-buy-notion-btn" className="inline-flex items-center justify-center gap-2 border border-[#D5AE68]/60 text-[#D5AE68] font-semibold px-7 py-4 rounded-full hover:bg-white/10 transition-colors">Buy on Notion Press <ArrowUpRight size={18} /></a>
               <Link to="/contact?service=Awareness%20Workshop" data-testid="ai-shield-workshop-btn" className="inline-flex items-center justify-center border border-white/25 px-7 py-4 rounded-full hover:bg-white/10 transition-colors">Book a corporate workshop</Link>
             </div>
+            <ReaderReviews />
           </div>
           <div className="lg:col-span-5 py-8"><BookMockup /></div>
         </div>
@@ -121,6 +123,7 @@ export function AIShieldPage() {
               </div>
             </div>
           </Reveal>
+          <LaunchGallery />
         </div>
       </section>
       <section className="py-24 px-5 sm:px-8">
