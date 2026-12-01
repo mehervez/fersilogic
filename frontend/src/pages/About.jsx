@@ -101,9 +101,12 @@ export function AIShieldPage() {
         <div className="max-w-7xl mx-auto">
           <SectionHead eyebrow="Inside the book" title="What you will learn." text="Written for you, your family and our digital future, the book turns a fast-moving threat landscape into habits anyone can apply." />
           <Reveal className="mt-12">
-            <a href={BOOK_INFOGRAPHIC_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-infographic-link" aria-label="Open the book overview full size" className="block overflow-hidden rounded-2xl ring-1 ring-[#10243D]/10 shadow-[0_24px_60px_rgba(16,36,61,0.18)]">
-              <img src={BOOK_INFOGRAPHIC_URL} alt="The AI Shield, your tactical guide in the age of AI cyber threats: master AI cyber threats and defense, simple family and personal protection, recognize and spot AI scams" loading="lazy" data-testid="ai-shield-infographic" className="w-full h-auto transition-transform duration-700 hover:scale-[1.01]" />
-            </a>
+            <div className="relative overflow-hidden rounded-2xl ring-1 ring-[#10243D]/10 shadow-[0_24px_60px_rgba(16,36,61,0.18)]">
+              <a href={BOOK_INFOGRAPHIC_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-infographic-link" aria-label="Open the book overview full size" className="block">
+                <img src={BOOK_INFOGRAPHIC_URL} alt="The AI Shield, your tactical guide in the age of AI cyber threats: master AI cyber threats and defense, simple family and personal protection, recognize and spot AI scams" loading="lazy" data-testid="ai-shield-infographic" className="w-full h-auto" />
+              </a>
+              <a href={BOOK_AMAZON_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-infographic-buy-btn" aria-label="Buy The AI Shield on Amazon" title="Buy now on Amazon" className="absolute rounded-md ring-2 ring-transparent hover:ring-[#D5AE68] hover:bg-[#D5AE68]/20 focus-visible:ring-[#D5AE68] transition-[box-shadow,background-color] duration-300" style={{ left: "50.6%", top: "86.6%", width: "11%", height: "5.6%" }} />
+            </div>
           </Reveal>
           <div className="mt-8 grid md:grid-cols-3 gap-5">
             {THEMES.map(({ icon: Icon, t, d, ex }, i) => (
