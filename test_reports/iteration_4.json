@@ -1,0 +1,17 @@
+{
+  "summary": "Full backend + frontend testing of iteration 4 (reader reviews, launch gallery, legal pages, launch poster). Backend: 76/76 pytest cases pass (47 regression + 29 new in test_book_extras.py covering reviews auth/validation/CRUD and gallery auth/validation/CRUD including SVG/HTML/text rejection, PNG->JPEG re-encode, 3000x2000 image downsized to <=1600px, soft delete + 404). Frontend: /the-ai-shield correctly hides reader-reviews and launch-gallery when empty; launch poster image loads (naturalWidth=1024). Admin flow verified end-to-end: created 5 reviews via review-new-btn/review-form (including an XSS payload), edited one review, uploaded 2 photos via gallery-file-input with caption, edited caption via blur. Public page shows exactly the 3 most recent reviews, XSS payload renders as literal text with zero script tags injected inside reader-reviews block, stars appear for rated reviews, gallery shows 2 photos, clicking a photo opens gallery-lightbox. Deleted all test data; final public lists empty. Legal pages verified: /privacy-notice and /terms contain no [Placeholder text; privacy mentions 'Digital Personal Data Protection Act' and 'Calendly'; terms mention 'laws of India' and 'courts of Pune'; both dated '1 December 2026'. Home and /contact regression load without JS page errors. Mobile 390px: admin tab list wraps to 3 rows, no horizontal overflow.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_book_extras.py", "/app/test_reports/pytest/all.xml", "/app/test_reports/pytest/book_extras.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "book_routes.gallery_image sets 'Cache-Control: public, max-age=604800, immutable' correctly on the backend response, but the Emergent preview proxy/Cloudflare overwrites it to 'no-store, no-cache, must-revalidate' on the public URL. The app code is correct; this is a preview-infra artefact and will not affect production once behind a different proxy. Not blocking.",
+    "ReviewForm in BookAdmin.jsx uses Switch via onCheckedChange but the state spread 'review ? { ...review }' doesn't coerce review.published (always boolean from server, fine). No bug found - just noting."
+  ],
+  "updated_files": ["/app/backend/tests/test_book_extras.py"],
+  "success_rate": {"backend": "100% (76/76)", "frontend": "100%"},
+  "seed_data_creation": "All test reviews and photos created during admin flow were deleted at end of test; final public /the-ai-shield has empty reader-reviews and launch-gallery (both hidden).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Reviews (reader-review-<id>) and gallery (gallery-photo-<id>) IDs are 24-char hex. Admin API returns 'id' field (not '_id') for reviews/gallery (unlike older collections). Image endpoint /api/gallery/{id}/image is publicly readable and always serves re-encoded JPEG, max 1600px. Lightbox uses data-testid=gallery-lightbox. Public lists MUST remain empty for the site owner."
+}

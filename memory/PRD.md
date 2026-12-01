@@ -35,6 +35,12 @@ User choices: enquiries saved to DB + email to FersiLogic@gmail.com; DB-backed i
 ## Implemented (2026-12-01, iteration 5) - PREVIEW ONLY
 - Launch poster image (user upload, LAUNCH_POSTER_URL in data/site.js) added to the Official book launch block on /the-ai-shield; opens full size on click. Self-tested by screenshot.
 
+## Implemented (2026-12-01, iteration 6) - redeploy queued
+- Reader reviews (collection `reviews`, admin tab "Book reviews", GET /api/reviews, /api/admin/reviews CRUD, soft delete); 3 latest published shown in /the-ai-shield hero; hidden when empty.
+- Launch gallery (collection `gallery`, Emergent object storage via backend/storage.py, admin tab "Launch gallery", POST/PATCH/DELETE /api/admin/gallery, public GET /api/gallery and /api/gallery/{id}/image; images re-encoded to JPEG max 1600px); hidden when empty.
+- Legal pages final wording (draft by agent; India law, courts of Pune; entity named "FersiLogic - Cybersecurity Advisory, Pune, India" since no registered name/address supplied; states 24-month retention which is NOT enforced in code).
+- Tests: /app/test_reports/iteration_4.json (76/76 backend, frontend 100%). Routes live in backend/book_routes.py.
+
 ## Known issues
 - Email provider accepted sends (202) in a single smoke test but returned 429 rate limits under test bursts; inbox delivery to the owner address not confirmed.
 - Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement).
