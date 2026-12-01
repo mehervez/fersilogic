@@ -52,10 +52,11 @@ function ReviewForm({ review, onDone }) {
 export const ReviewsAdmin = () => {
   const [items, load] = useAdminList("/admin/reviews");
   const [editing, setEditing] = useState(null);
+  const approve = async (r) => { try { await api.put(`/admin/reviews/${r.id}`, { name: r.name, title: r.title, text: r.text, rating: r.rating, published: true }); toast.success("Review published"); load(); } catch (e) { toast.error(apiError(e)); } };
   const remove = async (id) => { if (!window.confirm("Remove this review?")) return; try { await api.delete(`/admin/reviews/${id}`); load(); } catch (e) { toast.error(apiError(e)); } };
   return (
     <div data-testid="reviews-admin">
-      <p className="text-sm text-[#4A5D75] mb-4">Add genuine reader reviews only. The three most recent published reviews appear beside the Buy buttons on The AI Shield page.</p>
+      <p className="text-sm text-[#4A5D75] mb-4">Add genuine reader reviews only. The three most recent published reviews appear beside the Buy buttons on The AI Shield page. Readers can send their own at <a href="/the-ai-shield/review" target="_blank" rel="noreferrer" className="underline text-[#10243D]" data-testid="review-share-link">{window.location.origin}/the-ai-shield/review</a>; those wait here for your approval.</p>
       {editing ? <ReviewForm key={editing.id || "new"} review={editing.id ? editing : null} onDone={() => { setEditing(null); load(); }} />
         : <button onClick={() => setEditing({})} data-testid="review-new-btn" className="mb-5 inline-flex items-center gap-2 bg-[#10243D] text-white px-5 py-3 rounded-full font-semibold"><Plus size={16} /> Add review</button>}
       {!items.length && <p className="py-6 text-[#4A5D75]" data-testid="reviews-empty">No reviews yet.</p>}
@@ -63,10 +64,12 @@ export const ReviewsAdmin = () => {
         {items.map((r) => (
           <div key={r.id} data-testid={`admin-review-${r.id}`} className="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between gap-4">
             <div>
-              <p className="font-display font-bold">{r.name} <span className="font-normal text-sm text-[#4A5D75]">{r.title && `· ${r.title}`} · {r.rating ? `${r.rating} stars` : "no rating"} · {r.published ? "Published" : "Hidden"}</span></p>
+              <p className="font-display font-bold">{r.name} <span className="font-normal text-sm text-[#4A5D75]">{r.title && `· ${r.title}`} · {r.rating ? `${r.rating} stars` : "no rating"} · {r.source === "reader" ? "Sent by reader" : "Added by you"}</span>
+                <span data-testid={`admin-review-status-${r.id}`} className={`ml-2 text-xs font-semibold px-2.5 py-1 rounded-full ${r.published ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{r.published ? "Published" : r.source === "reader" ? "Awaiting approval" : "Hidden"}</span></p>
               <p className="mt-2 text-[15px] text-[#4A5D75]">{r.text}</p>
             </div>
-            <div className="flex gap-2 shrink-0">
+            <div className="flex gap-2 shrink-0 items-center">
+              {!r.published && <button onClick={() => approve(r)} data-testid={`admin-review-approve-${r.id}`} className="px-4 h-10 rounded-full bg-[#10243D] text-white text-sm font-semibold">Approve</button>}
               <button onClick={() => setEditing(r)} data-testid={`admin-review-edit-${r.id}`} aria-label="Edit" className="h-10 w-10 grid place-items-center rounded-full border border-slate-200"><Pencil size={16} /></button>
               <button onClick={() => remove(r.id)} data-testid={`admin-review-delete-${r.id}`} aria-label="Remove" className="h-10 w-10 grid place-items-center rounded-full border border-slate-200 hover:bg-red-50"><Trash2 size={16} /></button>
             </div>

@@ -2,12 +2,12 @@
 import asyncio
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from typing import List, Optional
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, Response, UploadFile
 from PIL import Image, ImageOps
 from pydantic import BaseModel, Field
 
@@ -29,6 +29,15 @@ class ReviewIn(BaseModel):
 class Review(ReviewIn):
     id: str
     created_at: str
+    source: str = "admin"
+
+
+class ReviewSubmit(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    title: str = Field(default="", max_length=120)
+    text: str = Field(min_length=20, max_length=600)
+    rating: int = Field(ge=1, le=5)
+    consent: bool
 
 
 class Photo(BaseModel):
@@ -69,7 +78,7 @@ def to_jpeg(data: bytes) -> bytes:
     return buf.getvalue()
 
 
-def build_router(db, get_admin) -> APIRouter:
+def build_router(db, get_admin, client_ip, notify_review) -> APIRouter:
     r = APIRouter(prefix="/api")
     live = {"deleted": {"$ne": True}}
 
@@ -77,6 +86,19 @@ def build_router(db, get_admin) -> APIRouter:
     async def reviews():
         docs = await db.reviews.find({**live, "published": True}).sort("created_at", -1).to_list(50)
         return [out(Review, d) for d in docs]
+
+    @r.post("/reviews/submit")
+    async def submit_review(body: ReviewSubmit, request: Request, tasks: BackgroundTasks):
+        if not body.consent:
+            raise HTTPException(400, "Please confirm that we may publish your review.")
+        ip = client_ip(request)
+        since = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+        if await db.reviews.count_documents({"ip": ip, "created_at": {"$gt": since}}) >= 3:
+            raise HTTPException(429, "You have already sent several reviews today. Please try again tomorrow.")
+        await db.reviews.insert_one({**body.model_dump(exclude={"consent"}), "published": False, "source": "reader",
+                                     "ip": ip, "created_at": now_iso()})
+        tasks.add_task(notify_review, body.name, body.text)
+        return {"ok": True}
 
     @r.get("/admin/reviews", response_model=List[Review])
     async def admin_reviews(_=Depends(get_admin)):

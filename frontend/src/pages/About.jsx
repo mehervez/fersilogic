@@ -92,6 +92,7 @@ export function AIShieldPage() {
               <Link to="/contact?service=Awareness%20Workshop" data-testid="ai-shield-workshop-btn" className="inline-flex items-center justify-center border border-white/25 px-7 py-4 rounded-full hover:bg-white/10 transition-colors">Book a corporate workshop</Link>
             </div>
             <ReaderReviews />
+            <Link to="/the-ai-shield/review" data-testid="ai-shield-write-review-link" className="mt-8 inline-flex items-center gap-2 text-[#D5AE68] font-semibold link-underline pb-1">Read the book? Share your review <ArrowUpRight size={16} /></Link>
           </div>
           <div className="lg:col-span-5 py-8"><BookMockup /></div>
         </div>

@@ -1,0 +1,9 @@
+crons:
+  - name: retention-cleanup
+    description: "Deletes enquiries and checklist/quiz leads older than 24 months, as promised in the Privacy Notice"
+    cron: "30 2 * * *"
+    timezone: "Asia/Kolkata"
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    endpoint: "{{BASE_URL}}/api/cron/retention-cleanup"
+    method: POST
+    enabled: true

@@ -5,6 +5,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 import asyncio
+import hmac
 import os
 import re
 import logging
@@ -48,6 +49,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("email", ASCENDING)], name="email", unique=True),
         IndexModel([("ip", ASCENDING), ("updated_at", DESCENDING)], name="ip_updated"),
     ],
+    "cron_runs": [IndexModel([("run_id", ASCENDING)], name="run_id", unique=True)],
     "enquiries": [
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
         IndexModel([("ip", ASCENDING), ("created_at", DESCENDING)], name="ip_created"),
@@ -588,9 +590,62 @@ async def delete_lead(lead_id: str, _=Depends(get_admin)):
     return {"ok": True}
 
 
+# ---------- Data retention (Privacy Notice: 24 months) ----------
+RETENTION_DAYS = 730
+
+
+async def run_retention_cleanup(run_id: str):
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=RETENTION_DAYS)).isoformat()
+    try:
+        enquiries = await db.enquiries.delete_many({"created_at": {"$lt": cutoff}})
+        leads = await db.leads.delete_many({"updated_at": {"$lt": cutoff}})
+        result = {"status": "done", "enquiries_deleted": enquiries.deleted_count, "leads_deleted": leads.deleted_count}
+    except Exception as exc:
+        logger.error("Retention cleanup failed: %s", exc)
+        result = {"status": "failed"}
+    await db.cron_runs.update_one({"run_id": run_id}, {"$set": {**result, "cutoff": cutoff, "finished_at": now_iso()}})
+    logger.info("Retention cleanup %s: %s", run_id, result)
+
+
+@api.post("/cron/retention-cleanup")
+async def cron_retention_cleanup(request: Request, tasks: BackgroundTasks):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer ") or not hmac.compare_digest(auth[7:].encode(), os.environ["WEBHOOK_CRON_SECRET"].encode()):
+        raise HTTPException(401, "Unauthorized")
+    try:
+        envelope = await request.json()
+    except ValueError:
+        envelope = None
+    if not isinstance(envelope, dict):
+        raise HTTPException(400, "Invalid request body")
+    run_id = str(request.headers.get("X-Webhook-Id") or envelope.get("run_id") or "")[:120]
+    if not run_id:
+        raise HTTPException(400, "Missing run id")
+    seen = await db.cron_runs.find_one_and_update(
+        {"run_id": run_id}, {"$setOnInsert": {"job": "retention-cleanup", "status": "running", "started_at": now_iso()}}, upsert=True)
+    if seen is None:
+        tasks.add_task(run_retention_cleanup, run_id)
+    return {"ok": True, "duplicate": seen is not None}
+
+
+@api.get("/admin/retention")
+async def admin_retention(_=Depends(get_admin)):
+    last = await db.cron_runs.find_one({"job": "retention-cleanup", "status": "done"}, {"_id": 0, "run_id": 0}, sort=[("finished_at", -1)])
+    return {"retention_months": 24, "last_run": last}
+
+
 CORS_LIST = [o.strip() for o in os.environ["CORS_ORIGINS"].split(",") if o.strip()]
 app.include_router(api)
-app.include_router(build_book_router(db, get_admin))
+
+
+async def notify_review(name: str, text: str):
+    inner = (para(f'<strong>{escape(name)}</strong> submitted a reader review of The AI Shield. It is hidden until you approve it in the admin area under Book reviews.')
+             + para(escape(text)))
+    await try_send(OWNER_EMAIL, "New reader review awaiting approval", email_shell("New reader review", inner))
+
+
+app.include_router(build_book_router(db, get_admin, client_ip, notify_review))
 app.add_middleware(
     CORSMiddleware,
     allow_credentials="*" not in CORS_LIST,

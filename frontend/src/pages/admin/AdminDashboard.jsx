@@ -67,12 +67,14 @@ export default function AdminDashboard() {
   const [enquiries, setEnquiries] = useState([]);
   const [articles, setArticles] = useState([]);
   const [leads, setLeads] = useState([]);
+  const [retention, setRetention] = useState(null);
   const [editing, setEditing] = useState(null);
 
   const load = useCallback(async () => {
     try {
       const [e, a, l] = await Promise.all([api.get("/admin/enquiries"), api.get("/admin/articles"), api.get("/admin/leads")]);
       setLeads(Array.isArray(l.data) ? l.data : []);
+      api.get("/admin/retention").then((r) => setRetention(r.data)).catch(() => {});
       setEnquiries(Array.isArray(e.data) ? e.data : []);
       setArticles(Array.isArray(a.data) ? a.data : []);
     } catch (err) { toast.error(apiError(err)); }
@@ -95,6 +97,7 @@ export default function AdminDashboard() {
         </div>
       </header>
       <div className="max-w-6xl mx-auto px-5 py-10">
+        <p data-testid="admin-retention-note" className="mb-6 text-sm text-[#4A5D75]">Enquiries and checklist leads are deleted automatically 24 months after they were last updated. {retention?.last_run ? `Last cleanup: ${formatDate(retention.last_run.finished_at)} (${retention.last_run.enquiries_deleted} enquiries, ${retention.last_run.leads_deleted} leads removed).` : "No cleanup has run yet."}</p>
         <Tabs defaultValue="enquiries">
           <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="enquiries" data-testid="admin-tab-enquiries">Enquiries ({enquiries.length})</TabsTrigger>
