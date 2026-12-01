@@ -29,6 +29,9 @@ User choices: enquiries saved to DB + email to FersiLogic@gmail.com; DB-backed i
 - About: career highlights + certifications (CISA, CC, ISO 27001/27701/42001 Lead Auditor - Lead Auditor assumed for all three ISO standards, confirm with user).
 - Tests: /app/test_reports/iteration_2.json (47/47 backend, frontend 100%).
 
+## Implemented (2026-12-01, iteration 4) - PREVIEW ONLY
+- Detailed service cards (focus-area tags) and 6 service pages rebuilt: business problem, description, scope, deliverables, approach, benefits, FAQ accordion, consultation CTA. Content in frontend/src/data/services.js. Tested: /app/test_reports/iteration_3.json (frontend 100%).
+
 ## Known issues
 - Email provider accepted sends (202) in a single smoke test but returned 429 rate limits under test bursts; inbox delivery to the owner address not confirmed.
 - Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement).
