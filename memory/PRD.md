@@ -22,13 +22,20 @@ User choices: enquiries saved to DB + email to FersiLogic@gmail.com; DB-backed i
 - Independent test pass: /app/test_reports/iteration_1.json (33/33 backend, frontend 100%, security audit fixes verified). Tests: /app/backend/tests/backend_test.py.
 - Redeploy to https://fersi-ciso.emergent.host queued after tests.
 
+## Implemented (2026-12-01, iteration 3) - PREVIEW ONLY, not yet redeployed
+- Checklist emails: visitor gets 7-day download link, owner gets lead alert (background, 1 visitor email per address per 24h per kind, one retry on 429). Lead stores email_status / owner_alert.
+- Readiness quiz /iso-27001-readiness: GET /api/quiz, POST /api/quiz/submit (20 answers 0-2, company email gate), score/band/areas saved on lead, shown in admin leads tab, emailed to visitor + owner.
+- The AI Shield page: synopsis, 3 themes, launch block (The Prompt Pune 2026), Buy on Amazon / Notion Press; home Buy now button.
+- About: career highlights + certifications (CISA, CC, ISO 27001/27701/42001 Lead Auditor - Lead Auditor assumed for all three ISO standards, confirm with user).
+- Tests: /app/test_reports/iteration_2.json (47/47 backend, frontend 100%).
+
 ## Known issues
-- Enquiry emails not delivered: Emergent email returned insufficient_credits then rate_limited.
-- Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement, credentials disabled).
+- Email provider accepted sends (202) in a single smoke test but returned 429 rate limits under test bursts; inbox delivery to the owner address not confirmed.
+- Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement).
 - API responses expose `_id` rather than `id` (frontend reads `_id`).
-- GitHub: user must connect themselves (Home > GitHub, then Save to GitHub).
+- GitHub: user must connect themselves.
 
 ## Backlog
-- P0: book synopsis/ISBN/purchase links, about career highlights, legal placeholders; user review of draft checklist content.
-- P1: email the checklist + notify owner of new leads (once email credits resolved), SEO meta/sitemap, workshop enquiry page.
+- P0: redeploy to production; user review of checklist/quiz wording and certifications wording; legal page placeholders.
+- P1: SEO meta/sitemap, workshop enquiry page, ISBN on book page.
 - P2: case studies, newsletter, more gated resources (SOC 2, ISO 42001), split server.py into routers.
