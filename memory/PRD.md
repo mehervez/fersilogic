@@ -46,6 +46,10 @@ User choices: enquiries saved to DB + email to FersiLogic@gmail.com; DB-backed i
 - Reader review form: /the-ai-shield/review -> POST /api/reviews/submit (unpublished, source=reader, 3/24h per IP, owner email alert); admin Approve button in Book reviews tab.
 - Tests: /app/test_reports/iteration_5.json (20/20 new tests; full suite has rate-limit flakes when run together, pass in isolation).
 
+## Implemented (2026-12-01, iteration 8) - PREVIEW ONLY
+- Book infographic image (BOOK_INFOGRAPHIC_URL in data/site.js) added at the top of "What you will learn" on /the-ai-shield, above the three theme cards; opens full size on click. Screenshot-checked only.
+- URL rename request: emergent.host subdomain cannot be renamed (support); custom domain is the route. If linked, set PUBLIC_HOST in backend env so emailed links use it.
+
 ## Known issues
 - Email provider accepted sends (202) in a single smoke test but returned 429 rate limits under test bursts; inbox delivery to the owner address not confirmed.
 - Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement).

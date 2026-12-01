@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Presentation, Users, BookOpen, Check, ShieldCheck, HeartHandshake, ScanFace, CalendarDays, MapPin } from "lucide-react";
-import { BOOK_AMAZON_URL, BOOK_NOTION_URL, LAUNCH_POSTER_URL } from "@/data/site";
+import { BOOK_AMAZON_URL, BOOK_NOTION_URL, LAUNCH_POSTER_URL, BOOK_INFOGRAPHIC_URL } from "@/data/site";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal, SectionHead } from "@/components/site/Reveal";
 import { FounderFrame } from "@/components/site/FounderFrame";
@@ -100,7 +100,12 @@ export function AIShieldPage() {
       <section data-testid="ai-shield-synopsis" className="py-24 px-5 sm:px-8 bg-[#F3F6F9]">
         <div className="max-w-7xl mx-auto">
           <SectionHead eyebrow="Inside the book" title="What you will learn." text="Written for you, your family and our digital future, the book turns a fast-moving threat landscape into habits anyone can apply." />
-          <div className="mt-14 grid md:grid-cols-3 gap-5">
+          <Reveal className="mt-12">
+            <a href={BOOK_INFOGRAPHIC_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-infographic-link" aria-label="Open the book overview full size" className="block overflow-hidden rounded-2xl ring-1 ring-[#10243D]/10 shadow-[0_24px_60px_rgba(16,36,61,0.18)]">
+              <img src={BOOK_INFOGRAPHIC_URL} alt="The AI Shield, your tactical guide in the age of AI cyber threats: master AI cyber threats and defense, simple family and personal protection, recognize and spot AI scams" loading="lazy" data-testid="ai-shield-infographic" className="w-full h-auto transition-transform duration-700 hover:scale-[1.01]" />
+            </a>
+          </Reveal>
+          <div className="mt-8 grid md:grid-cols-3 gap-5">
             {THEMES.map(({ icon: Icon, t, d, ex }, i) => (
               <Reveal key={t} delay={i * 0.08} className="rounded-2xl bg-white p-8 flex flex-col">
                 <Icon className="text-[#D5AE68]" size={28} strokeWidth={1.5} />
