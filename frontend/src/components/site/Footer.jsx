@@ -29,7 +29,7 @@ export const Footer = () => (
         </div>
         <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-10">
           <Col title="Services" links={SERVICES.map((s) => [s.title, `/${s.slug}`])} />
-          <Col title="Company" links={[["About Parvez", "/about"], ["ISO 27001 Checklist", "/iso-compliance#iso-checklist"], ["Industries", "/industries"], ["Insights", "/insights"], ["The AI Shield", "/the-ai-shield"], ["Contact", "/contact"]]} />
+          <Col title="Company" links={[["About Parvez", "/about"], ["ISO 27001 Checklist", "/iso-compliance#iso-checklist"], ["Readiness Quiz", "/iso-27001-readiness"], ["Industries", "/industries"], ["Insights", "/insights"], ["The AI Shield", "/the-ai-shield"], ["Contact", "/contact"]]} />
           <Col title="Legal" links={[["Privacy Notice", "/privacy-notice"], ["Terms", "/terms"], ["Admin", "/admin"]]} />
         </div>
       </div>

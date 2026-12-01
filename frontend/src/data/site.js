@@ -1,6 +1,8 @@
 export const LOGO_URL = "https://customer-assets-rejwkqb3.emergentagent.net/job_df50a95e-e7a9-4e87-a752-c7c69bc96c9b/artifacts/62c6ffec8a47a02b_The%20Integrated%20Governance%20Prism.png";
 export const PORTRAIT_URL = "https://customer-assets-0z36b82j.emergentagent.net/job_fersi-ciso--5fic8e4v/artifacts/ee3b183ab150f1a6_PKC.jfif";
 export const BOOK_COVER_URL = "https://customer-assets-0z36b82j.emergentagent.net/job_fersi-ciso--5fic8e4v/artifacts/0021ecc41f0ad431_My%20Book.jfif";
+export const BOOK_AMAZON_URL = "https://amzn.in/d/08z4aCok";
+export const BOOK_NOTION_URL = "https://notionpress.com/in/read/the-ai-shield";
 export const CALENDLY_URL = "https://calendly.com/fersilogic/30min";
 export const CONTACT_EMAIL = "FersiLogic@gmail.com";
 

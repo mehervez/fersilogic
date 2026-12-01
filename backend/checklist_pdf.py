@@ -181,3 +181,54 @@ def build_checklist_pdf() -> bytes:
     ]
     doc.build(flow, onFirstPage=_page, onLaterPages=_page)
     return buf.getvalue()
+
+
+QUIZ = [
+    ("Governance and scope", [
+        "We have a documented ISMS scope covering the locations, services, teams and technology involved.",
+        "Top management has approved an information security policy and communicated it to staff.",
+        "Security roles and responsibilities are assigned, with a named person accountable for the ISMS.",
+        "Legal, regulatory and contractual security obligations are recorded and kept up to date.",
+    ]),
+    ("Risk management", [
+        "We have a defined risk assessment methodology with criteria for likelihood, impact and acceptance.",
+        "A risk assessment has been completed against an up-to-date information asset inventory.",
+        "A risk treatment plan is approved by risk owners, with actions, owners and dates.",
+        "A Statement of Applicability covers all 93 Annex A controls with a justification for each.",
+    ]),
+    ("People and documentation", [
+        "Security awareness training is delivered at onboarding and at least annually.",
+        "Policies and procedures are version-controlled, approved and accessible to those who need them.",
+        "Background checks and confidentiality agreements are in place for staff in scope.",
+        "Staff know how to report security events and weaknesses.",
+    ]),
+    ("Technical and operational controls", [
+        "Access rights follow least privilege, are reviewed regularly, and MFA is enforced for privileged access.",
+        "Vulnerabilities are identified and patched within defined timelines.",
+        "Backups are taken, protected and restoration is tested.",
+        "Logging, monitoring and an incident response process are in place and exercised.",
+    ]),
+    ("Assurance and audit readiness", [
+        "Key suppliers have security requirements in contracts and are reviewed periodically.",
+        "An internal audit covering the ISMS scope has been completed by an independent, competent auditor.",
+        "A management review has been held with documented decisions and actions.",
+        "Nonconformities are logged with root cause analysis and corrective actions tracked to closure.",
+    ]),
+]
+QUIZ_LEN = sum(len(q) for _, q in QUIZ)
+
+
+def score_quiz(answers: list[int]) -> dict:
+    areas, i = [], 0
+    for name, questions in QUIZ:
+        part = answers[i:i + len(questions)]
+        i += len(questions)
+        areas.append({"name": name, "score": round(sum(part) * 100 / (2 * len(questions)))})
+    score = round(sum(answers) * 100 / (2 * QUIZ_LEN))
+    if score >= 80:
+        band, advice = "Close to audit-ready", "Your foundations are strong. Focus on closing the remaining gaps and gathering operating evidence before booking your Stage 1 audit."
+    elif score >= 50:
+        band, advice = "Good progress, clear gaps", "The core is in place but there are gaps an auditor would raise. A focused three to six month programme should get you certification-ready."
+    else:
+        band, advice = "Early stage", "Start with scope, leadership commitment and a risk assessment. With a structured plan, most organisations reach certification within six to twelve months."
+    return {"score": score, "band": band, "advice": advice, "areas": areas}

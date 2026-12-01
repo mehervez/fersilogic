@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { Download, FileCheck2, Loader2, Check } from "lucide-react";
+import { Download, FileCheck2, Loader2, Check, ArrowUpRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Reveal } from "./Reveal";
@@ -39,7 +39,7 @@ function ChecklistForm() {
     <div data-testid="checklist-success-state" className="rounded-2xl bg-white p-8 text-[#10243D]">
       <FileCheck2 className="text-[#D5AE68]" size={36} />
       <h3 className="mt-5 font-display text-2xl font-bold">Your checklist is on its way.</h3>
-      <p className="mt-3 text-[15px] text-[#4A5D75]">The download should start automatically. If it doesn't, use the button below (valid for one hour).</p>
+      <p className="mt-3 text-[15px] text-[#4A5D75]">The download should start automatically, and we've also emailed you a link. If it doesn't start, use the button below.</p>
       <a href={url} data-testid="checklist-download-link" className="mt-6 inline-flex items-center gap-2 bg-[#10243D] text-white font-semibold px-6 py-3 rounded-full hover:bg-[#1F4265] transition-colors"><Download size={16} /> Download PDF</a>
     </div>
   );
@@ -74,6 +74,7 @@ export const ChecklistOffer = () => (
           <ul className="mt-8 space-y-3">
             {POINTS.map((p) => <li key={p} className="flex gap-3 text-slate-100"><Check className="text-[#D5AE68] shrink-0 mt-1" size={18} />{p}</li>)}
           </ul>
+          <Link to="/iso-27001-readiness" data-testid="checklist-quiz-link" className="mt-8 inline-flex items-center gap-2 font-semibold text-[#D5AE68] link-underline pb-1">Prefer an instant score? Take the 5-minute readiness quiz <ArrowUpRight size={16} /></Link>
         </Reveal>
         <Reveal delay={0.1} className="lg:col-span-5"><ChecklistForm /></Reveal>
       </div>

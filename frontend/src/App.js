@@ -7,6 +7,7 @@ import { ServicesPage, ServiceDetail, IndustriesPage } from "@/pages/Services";
 import { AboutPage, AIShieldPage } from "@/pages/About";
 import { InsightsPage, ArticlePage } from "@/pages/Insights";
 import ContactPage from "@/pages/Contact";
+import ReadinessPage from "@/pages/Readiness";
 import { PrivacyNoticePage, TermsPage } from "@/pages/Legal";
 import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
@@ -33,6 +34,7 @@ function App() {
           <Route path="/insights" element={<InsightsPage />} />
           <Route path="/insights/:slug" element={<ArticlePage />} />
           <Route path="/the-ai-shield" element={<AIShieldPage />} />
+          <Route path="/iso-27001-readiness" element={<ReadinessPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy-notice" element={<PrivacyNoticePage />} />
           <Route path="/terms" element={<TermsPage />} />

@@ -50,7 +50,8 @@ const Leads = ({ items, reload }) => {
           <div>
             <p className="font-display font-bold">{l.name} <span className="font-normal text-[#4A5D75] text-sm">· {l.company || "—"}</span></p>
             <a href={`mailto:${l.email}`} className="text-sm text-[#1F4265] underline">{l.email}</a>
-            <p className="mt-1 text-xs text-[#4A5D75]">{l.resource} · {formatDate(l.created_at)} · {l.downloads} download{l.downloads === 1 ? "" : "s"}</p>
+            <p className="mt-1 text-xs text-[#4A5D75]">{l.resource} · {formatDate(l.created_at)} · {l.downloads} request{l.downloads === 1 ? "" : "s"} · email: {l.email_status}</p>
+            {l.quiz_score != null && <p className="mt-1 text-sm font-semibold text-[#10243D]" data-testid={`lead-score-${l._id}`}>Readiness quiz: {l.quiz_score}% · {l.quiz_band}</p>}
           </div>
           <button onClick={() => remove(l._id)} className="h-10 w-10 shrink-0 grid place-items-center rounded-full border border-slate-200 hover:bg-red-50" data-testid={`lead-delete-${l._id}`} aria-label="Delete"><Trash2 size={16} /></button>
         </div>

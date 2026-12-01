@@ -6,6 +6,7 @@ import { FounderFrame } from "@/components/site/FounderFrame";
 import { BookMockup } from "@/components/site/BookMockup";
 import { ArticleCard } from "@/components/site/ArticleCard";
 import { api } from "@/lib/api";
+import { BOOK_AMAZON_URL } from "@/data/site";
 
 export const FounderSection = () => (
   <section data-testid="founder-section" className="py-24 lg:py-32 px-5 sm:px-8 bg-white">
@@ -32,6 +33,7 @@ export const BookFeature = () => (
         <SectionHead eyebrow="The published book" title="The AI Shield." text="A practical guide for leaders and professionals on staying secure in an AI-driven world, now extended into corporate cybersecurity awareness workshops for your teams." />
         <Reveal delay={0.1} className="mt-10 flex flex-col sm:flex-row gap-3">
           <Link to="/the-ai-shield" data-testid="book-feature-learn-btn" className="inline-flex items-center justify-center gap-2 bg-[#10243D] text-white font-semibold px-7 py-4 rounded-full hover:bg-[#1F4265] transition-colors">Discover the book <ArrowUpRight size={18} /></Link>
+          <a href={BOOK_AMAZON_URL} target="_blank" rel="noreferrer" data-testid="book-feature-buy-btn" className="inline-flex items-center justify-center gap-2 bg-[#D5AE68] text-[#10243D] font-semibold px-7 py-4 rounded-full hover:bg-[#e2c084] transition-colors">Buy now</a>
           <Link to="/contact?service=Awareness%20Workshop" data-testid="book-feature-workshop-btn" className="inline-flex items-center justify-center gap-2 border border-[#10243D]/25 text-[#10243D] font-semibold px-7 py-4 rounded-full hover:bg-white transition-colors">Book a workshop</Link>
         </Reveal>
       </div>

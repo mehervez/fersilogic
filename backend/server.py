@@ -24,7 +24,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from email_service import send_email
 from seed_data import SAMPLE_ARTICLES
-from checklist_pdf import build_checklist_pdf, FILENAME as CHECKLIST_FILENAME
+from checklist_pdf import build_checklist_pdf, score_quiz, QUIZ, QUIZ_LEN, FILENAME as CHECKLIST_FILENAME
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -34,6 +34,7 @@ db = client[os.environ['DB_NAME']]
 JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ALG = "HS256"
 OWNER_EMAIL = os.environ["OWNER_EMAIL"]
+CUSTOM_HOST = os.environ.get("PUBLIC_HOST", "").lower()
 
 INDEXES: dict[str, list[IndexModel]] = {
     "users": [IndexModel([("email", ASCENDING)], name="email", unique=True)],
@@ -168,6 +169,10 @@ class Lead(BaseDocument):
     company: str = ""
     resource: str = "ISO 27001 Readiness Checklist"
     downloads: int = 1
+    quiz_score: Optional[int] = None
+    quiz_band: str = ""
+    email_status: str = "pending"
+    owner_alert: str = "pending"
     created_at: str = Field(default_factory=now_iso)
     updated_at: str = Field(default_factory=now_iso)
 
@@ -177,6 +182,10 @@ class ChecklistIn(BaseModel):
     email: EmailStr
     company: str = Field(default="", max_length=160)
     consent: bool
+
+
+class QuizIn(ChecklistIn):
+    answers: List[Annotated[int, Field(ge=0, le=2)]] = Field(min_length=QUIZ_LEN, max_length=QUIZ_LEN)
 
 
 class StatusIn(BaseModel):
@@ -430,34 +439,126 @@ async def delete_enquiry(enquiry_id: str, _=Depends(get_admin)):
     return {"ok": True}
 
 
-# ---------- ISO 27001 checklist lead magnet ----------
-def checklist_lead_email(body: ChecklistIn) -> str:
+# ---------- ISO 27001 checklist lead magnet + readiness quiz ----------
+def email_shell(title: str, inner: str) -> str:
+    return (f'<table role="presentation" width="100%"><tr><td style="padding:24px;font-family:Arial,sans-serif;background:#F3F6F9">'
+            f'<table role="presentation" width="100%" style="background:#ffffff;border-top:4px solid #D5AE68"><tr><td style="padding:24px">'
+            f'<p style="margin:0 0 16px;font-size:18px;color:#10243D"><strong>{escape(title)}</strong></p>{inner}'
+            f'<p style="margin:24px 0 0;font-size:12px;color:#5A6E85">Sent by {escape(os.environ["EMAIL_FROM_NAME"])} - Cybersecurity Advisory. '
+            f'We never ask for passwords or payment details by email.</p></td></tr></table></td></tr></table>')
+
+
+def para(text: str) -> str:
+    return f'<p style="margin:0 0 12px;color:#10243D;font-size:14px;line-height:1.5">{text}</p>'
+
+
+def button(href: str, label: str) -> str:
+    return (f'<p style="margin:18px 0"><a href="{escape(href)}" style="background:#10243D;color:#ffffff;text-decoration:none;'
+            f'padding:12px 22px;border-radius:24px;font-size:14px;display:inline-block">{escape(label)}</a></p>')
+
+
+def result_rows(result: dict) -> str:
+    rows = "".join(f'<tr><td style="padding:4px 16px 4px 0;color:#5A6E85;font-size:13px">{escape(a["name"])}</td>'
+                   f'<td style="padding:4px 0;color:#10243D;font-size:13px"><strong>{a["score"]}%</strong></td></tr>' for a in result["areas"])
+    return (para(f'Readiness score: <strong>{result["score"]}%</strong> ({escape(result["band"])})')
+            + f'<table role="presentation" style="margin:0 0 12px">{rows}</table>')
+
+
+def visitor_email(lead: dict, site: str, link: str, result: Optional[dict]) -> tuple[str, str]:
+    hello = para(f'Hello {escape(lead["name"].split(" ")[0])},')
+    footer = para(f'If you would like to talk through your results, you can <a href="{escape(site)}/contact" style="color:#1F4265">book a confidential consultation</a>.')
+    if result:
+        inner = (hello + para("Thank you for completing the ISO 27001 readiness assessment. Here is your result.") + result_rows(result)
+                 + para(escape(result["advice"])) + para("The full 66-point readiness checklist is included below (link valid for 7 days).")
+                 + button(link, "Download the checklist (PDF)") + footer)
+        return "Your ISO 27001 readiness score", email_shell("Your ISO 27001 readiness score", inner)
+    inner = (hello + para("Thank you for requesting the ISO/IEC 27001:2022 Readiness Checklist. Your download link is below (valid for 7 days).")
+             + button(link, "Download the checklist (PDF)") + footer)
+    return "Your ISO 27001 Readiness Checklist", email_shell("Your ISO 27001 Readiness Checklist", inner)
+
+
+def owner_lead_email(lead: dict, result: Optional[dict]) -> tuple[str, str]:
+    what = "completed the readiness quiz" if result else "downloaded the ISO 27001 checklist"
+    inner = (para(f'<strong>{escape(lead["name"])}</strong> ({escape(lead.get("company") or "no company given")}) {what}.')
+             + para(f'Email: <a href="mailto:{escape(lead["email"])}" style="color:#1F4265">{escape(lead["email"])}</a>')
+             + (result_rows(result) if result else ""))
+    return f'New lead: {lead["name"][:60]} {what}', email_shell("New website lead", inner)
+
+
+async def try_send(to: str, subject: str, html: str) -> str:
+    for attempt in (1, 2):
+        try:
+            await send_email(to=to, subject=subject, html=html)
+            return "sent"
+        except Exception as exc:
+            logger.error("Lead email to %s failed (attempt %s): %s", "owner" if to == OWNER_EMAIL else "visitor", attempt, exc)
+            if str(exc) != "failed:429" or attempt == 2:
+                return "failed"
+            await asyncio.sleep(2)
+    return "failed"
+
+
+async def notify_lead(lead: dict, site: str, send_visitor: bool, send_owner: bool, result: Optional[dict]):
+    link = f'{site}/api/checklist/download?token={make_token(lead["email"], "checklist", timedelta(days=7))}'
+    status = {}
+    if send_visitor:
+        status["email_status"] = await try_send(lead["email"], *visitor_email(lead, site, link, result))
+        await asyncio.sleep(1.2)
+    if send_owner:
+        status["owner_alert"] = await try_send(OWNER_EMAIL, *owner_lead_email(lead, result))
+    if status:
+        await db.leads.update_one({"email": lead["email"]}, {"$set": status})
+
+
+def site_origin(request: Request) -> str:
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip().lower()
+    if not re.fullmatch(r"[a-z0-9.-]+\.(emergentagent\.com|emergent\.host)", host) and host != CUSTOM_HOST:
+        return os.environ["FRONTEND_URL"].rstrip("/")
+    return f"https://{host}"
+
+
+async def capture_lead(body: "ChecklistIn", request: Request, tasks: BackgroundTasks, result: Optional[dict] = None) -> str:
+    if not body.consent:
+        raise HTTPException(400, "Consent is required")
     email = body.email.lower()
     if email.rsplit("@", 1)[1] in FREE_EMAIL_DOMAINS:
         raise HTTPException(400, "Please use your company email address (personal addresses such as Gmail are not accepted).")
-    return email
+    ip = client_ip(request)
+    now = datetime.now(timezone.utc)
+    if await db.leads.count_documents({"ip": ip, "updated_at": {"$gt": (now - timedelta(hours=1)).isoformat()}}) >= 10:
+        raise HTTPException(429, "Too many requests. Please try again later.")
+    kind = "quiz" if result else "checklist"
+    existing = await db.leads.find_one({"email": email})
+    changes = {"name": body.name, "company": body.company, "updated_at": now.isoformat(), "ip": ip, f"emailed.{kind}": now.isoformat()}
+    if result:
+        changes.update(quiz_score=result["score"], quiz_band=result["band"], quiz_areas=result["areas"])
+    if existing:
+        await db.leads.update_one({"_id": existing["_id"]}, {"$set": changes, "$inc": {"downloads": 1}})
+    else:
+        doc = Lead(name=body.name, email=email, company=body.company).to_mongo()
+        doc.update({k: v for k, v in changes.items() if not k.startswith("emailed.")}, emailed={kind: now.isoformat()})
+        await db.leads.insert_one(doc)
+    last = (existing or {}).get("emailed", {}).get(kind, "")
+    send_visitor = last < (now - timedelta(hours=24)).isoformat()
+    lead = {"name": body.name, "email": email, "company": body.company}
+    tasks.add_task(notify_lead, lead, site_origin(request), send_visitor, send_visitor, result)
+    return f'/api/checklist/download?token={make_token(email, "checklist", timedelta(hours=1))}'
 
 
 @api.post("/checklist/request")
-async def request_checklist(body: ChecklistIn, request: Request):
-    if not body.consent:
-        raise HTTPException(400, "Consent is required")
-    email = checklist_lead_email(body)
-    ip = client_ip(request)
-    since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
-    if await db.leads.count_documents({"ip": ip, "updated_at": {"$gt": since}}) >= 10:
-        raise HTTPException(429, "Too many requests. Please try again later.")
-    existing = await db.leads.find_one({"email": email})
-    if existing:
-        await db.leads.update_one({"_id": existing["_id"]}, {
-            "$set": {"name": body.name, "company": body.company, "updated_at": now_iso(), "ip": ip},
-            "$inc": {"downloads": 1}})
-    else:
-        doc = Lead(name=body.name, email=email, company=body.company).to_mongo()
-        doc["ip"] = ip
-        await db.leads.insert_one(doc)
-    token = make_token(email, "checklist", timedelta(hours=1))
-    return {"ok": True, "download_url": f"/api/checklist/download?token={token}"}
+async def request_checklist(body: ChecklistIn, request: Request, tasks: BackgroundTasks):
+    return {"ok": True, "download_url": await capture_lead(body, request, tasks)}
+
+
+@api.get("/quiz")
+async def get_quiz():
+    return {"areas": [{"name": name, "questions": questions} for name, questions in QUIZ]}
+
+
+@api.post("/quiz/submit")
+async def submit_quiz(body: QuizIn, request: Request, tasks: BackgroundTasks):
+    result = score_quiz(body.answers)
+    return {"ok": True, **result, "download_url": await capture_lead(body, request, tasks, result)}
 
 
 @api.get("/checklist/download")
