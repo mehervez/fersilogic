@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Presentation, Users, BookOpen, Check, ShieldCheck, HeartHandshake, ScanFace, CalendarDays, MapPin } from "lucide-react";
-import { BOOK_AMAZON_URL, BOOK_NOTION_URL } from "@/data/site";
+import { BOOK_AMAZON_URL, BOOK_NOTION_URL, LAUNCH_POSTER_URL } from "@/data/site";
 import { PageHero } from "@/components/site/PageHero";
 import { Reveal, SectionHead } from "@/components/site/Reveal";
 import { FounderFrame } from "@/components/site/FounderFrame";
@@ -107,14 +107,19 @@ export function AIShieldPage() {
               </Reveal>
             ))}
           </div>
-          <Reveal data-testid="ai-shield-launch" className="mt-10 rounded-2xl bg-[#10243D] text-white p-8 sm:p-10 grid md:grid-cols-12 gap-6 items-center">
-            <div className="md:col-span-6">
+          <Reveal data-testid="ai-shield-launch" className="mt-10 rounded-2xl bg-[#10243D] text-white p-8 sm:p-10 grid md:grid-cols-12 gap-10 items-center">
+            <a href={LAUNCH_POSTER_URL} target="_blank" rel="noreferrer" data-testid="ai-shield-launch-poster-link" className="md:col-span-5 lg:col-span-4 block max-w-sm mx-auto w-full" aria-label="Open the launch poster full size">
+              <img src={LAUNCH_POSTER_URL} alt="Launch poster: Meet the author Parvez Kersi Chhapgar, official book launch of The AI Shield at The Prompt Pune 2026" loading="lazy" data-testid="ai-shield-launch-poster" className="w-full h-auto rounded-xl ring-1 ring-[#D5AE68]/40 shadow-[0_24px_60px_rgba(0,0,0,0.45)] transition-transform duration-500 hover:scale-[1.02]" />
+            </a>
+            <div className="md:col-span-7 lg:col-span-8">
               <p className="eyebrow text-[#D5AE68]">Official book launch</p>
-              <p className="mt-3 font-display text-2xl font-bold">Launched at The Prompt Pune 2026</p>
-              <p className="mt-2 text-slate-300 text-[15px]">Pune's premier technology, startup and innovation festival.</p>
+              <p className="mt-3 font-display text-3xl sm:text-4xl font-bold">Launched at The Prompt Pune 2026</p>
+              <p className="mt-4 text-slate-300 text-base md:text-lg max-w-xl">Pune's premier technology, startup and innovation festival, where Parvez met readers and introduced the book that prepares you for the AI-powered future.</p>
+              <div className="mt-8 space-y-4">
+                <p className="flex items-center gap-3 text-slate-200"><CalendarDays className="text-[#D5AE68] shrink-0" size={20} /> 20 – 21 June 2026</p>
+                <p className="flex items-center gap-3 text-slate-200"><MapPin className="text-[#D5AE68] shrink-0" size={20} /> Dr. D. Y. Patil B-School, Tathawade, Pune</p>
+              </div>
             </div>
-            <p className="md:col-span-3 flex items-center gap-3 text-slate-200"><CalendarDays className="text-[#D5AE68] shrink-0" size={20} /> 20 – 21 June 2026</p>
-            <p className="md:col-span-3 flex items-center gap-3 text-slate-200"><MapPin className="text-[#D5AE68] shrink-0" size={20} /> Dr. D. Y. Patil B-School, Tathawade, Pune</p>
           </Reveal>
         </div>
       </section>

@@ -32,6 +32,9 @@ User choices: enquiries saved to DB + email to FersiLogic@gmail.com; DB-backed i
 ## Implemented (2026-12-01, iteration 4) - PREVIEW ONLY
 - Detailed service cards (focus-area tags) and 6 service pages rebuilt: business problem, description, scope, deliverables, approach, benefits, FAQ accordion, consultation CTA. Content in frontend/src/data/services.js. Tested: /app/test_reports/iteration_3.json (frontend 100%).
 
+## Implemented (2026-12-01, iteration 5) - PREVIEW ONLY
+- Launch poster image (user upload, LAUNCH_POSTER_URL in data/site.js) added to the Official book launch block on /the-ai-shield; opens full size on click. Self-tested by screenshot.
+
 ## Known issues
 - Email provider accepted sends (202) in a single smoke test but returned 429 rate limits under test bursts; inbox delivery to the owner address not confirmed.
 - Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement).
