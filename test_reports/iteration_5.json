@@ -1,0 +1,27 @@
+{
+  "summary": "Iteration 5 testing: retention cron + reader review submit. New backend suite /app/backend/tests/test_retention_and_reviews.py has 20 tests covering crons.yml schema, cron endpoint security (401/400/duplicate idempotency, admin-cookie rejected), cron correctness via direct Mongo inserts with TEST_RET_ prefix (731-day docs deleted, 729-day kept, lead with recent updated_at kept, other collections untouched, cron_runs.status=done with counts), /api/admin/retention auth and shape (no run_id leaked), and review submit validation (text <20/>600, rating missing/0/6, name <2, consent false->400), full flow (unpublished+source=reader, no ip field in API response, admin approve via PUT, public /api/reviews lists after approve, raw <script> stored but not executed on render), and 3/24h IP rate limit (4th -> 429). All 20 new tests pass in isolation (20/20). Frontend verified end-to-end on the public preview URL: /the-ai-shield has ai-shield-write-review-link -> /the-ai-shield/review; review-submit-form shows review-submit-error for missing stars ('Please choose a star rating.') and missing consent ('Please confirm that we may publish your review.'); valid submission (name=TEST_UI_Reader, rating 5, consent) shows review-submit-success. Admin dashboard shows admin-retention-note with '24 months' and 'Last cleanup: 1 Dec 2026 (1 enquiries, 1 leads removed)' - proving the cron hard-delete executed correctly during pytest. admin-tab-reviews lists the submitted review with admin-review-status-<id>='Awaiting approval'; Approve button publishes it (status becomes 'Published') and it appears in reader-reviews on /the-ai-shield. XSS confirmed safe: reader-reviews innerHTML contains no '<script' substring. review-share-link present. Test review deleted via DELETE /api/admin/reviews/<id> (200); reader-reviews block correctly hides again. /privacy-notice renders and mentions '24 months'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "pytest full suite", "issue": "Pre-existing flakes under parallel load: tests/quiz_email_test.py (test_email_status_populated, test_quiz_score_on_lead, test_xforwarded_host_cannot_control_download_link, TestQuizScoring tests) and tests/backend_test.py (test_delete_lead, test_lockout_and_xff_bypass) sporadically fail with 429 responses and StopIteration because every test uses the same egress IP and the lead rate-limit (10/hr/IP) + login-attempts lockout (5/15min) are accumulated by the many lead/login POSTs the earlier tests fire. Also my new test_cron_correctness_and_idempotency occasionally fails when run concurrently with test_book_extras on the shared preview backend. ALL of these pass in isolation. No code bug; suggest introducing per-test IP randomisation via X-Forwarded-For (ingress uses 3rd-from-last hop) or a rate-limit test marker/seed."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_retention_and_reviews.py",
+    "/app/test_reports/pytest/iteration_5.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py cron_retention_cleanup: good use of hmac.compare_digest for constant-time compare and $setOnInsert with upsert for idempotency. Minor: run_id is truncated to 120 chars; if client sends longer X-Webhook-Id, two different IDs sharing the same 120-char prefix would collide and cause false 'duplicate:true'. Low risk.",
+    "book_routes.submit_review stores client IP alongside the review. Admin GET and public GET both exclude it (good), but create_review / update_review do not strip 'ip' from merged docs - not a problem because admin-created docs never have 'ip'. Just note.",
+    "ReviewSubmit.jsx: form has required minLength=20 on Textarea, but the backend's 422 for <20 will also be caught - defence in depth is fine.",
+    "Quiz/lead tests share one egress IP and are not isolated from rate limits; this is a test-infrastructure smell, not a product bug."
+  ],
+  "updated_files": ["/app/backend/tests/test_retention_and_reviews.py"],
+  "success_rate": {"backend": "20/20 new tests pass in isolation; 86/95 full-suite under parallel load (9 pre-existing rate-limit flakes)", "frontend": "100% (all critical review+retention flows)"},
+  "seed_data_creation": "All TEST_RET_ enquiry/lead documents and the TEST_UI_Reader review created during testing were hard-deleted at the end. Public /the-ai-shield reader-reviews block is empty/hidden again. db.cron_runs doc for the test run was also removed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "WEBHOOK_CRON_SECRET lives in /app/backend/.env; load via python-dotenv. Cron endpoint requires JSON object body (dict), returns 400 for arrays or non-JSON, 401 for wrong token. run_id taken from X-Webhook-Id header OR envelope.run_id, truncated to 120 chars. The retention cutoff is iso-string compare on created_at (enquiries) / updated_at (leads) - set these fields when seeding test docs. When running the full pytest suite, expect intermittent 429 / lockout flakes in quiz_email_test.py and backend_test.py::TestLockout + TestAdminLeads::test_delete_lead; wait 60s or run those files in isolation to confirm. The new test file requires pytest-asyncio (installed in this iteration)."
+}

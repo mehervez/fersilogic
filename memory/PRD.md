@@ -41,6 +41,11 @@ User choices: enquiries saved to DB + email to FersiLogic@gmail.com; DB-backed i
 - Legal pages final wording (draft by agent; India law, courts of Pune; entity named "FersiLogic - Cybersecurity Advisory, Pune, India" since no registered name/address supplied; states 24-month retention which is NOT enforced in code).
 - Tests: /app/test_reports/iteration_4.json (76/76 backend, frontend 100%). Routes live in backend/book_routes.py.
 
+## Implemented (2026-12-01, iteration 7)
+- Retention cleanup: .emergent/crons.yml (daily 02:30 IST) -> POST /api/cron/retention-cleanup (Bearer WEBHOOK_CRON_SECRET, idempotent via cron_runs, background hard delete of enquiries by created_at and leads by updated_at older than 730 days). GET /api/admin/retention + note in admin dashboard.
+- Reader review form: /the-ai-shield/review -> POST /api/reviews/submit (unpublished, source=reader, 3/24h per IP, owner email alert); admin Approve button in Book reviews tab.
+- Tests: /app/test_reports/iteration_5.json (20/20 new tests; full suite has rate-limit flakes when run together, pass in isolation).
+
 ## Known issues
 - Email provider accepted sends (202) in a single smoke test but returned 429 rate limits under test bursts; inbox delivery to the owner address not confirmed.
 - Platform ingress rewrites auth cookies to SameSite=None; Partitioned. CORS is "*" (deployment requirement).
