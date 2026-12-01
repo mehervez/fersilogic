@@ -37,6 +37,9 @@ export const ServicesBento = ({ showHead = true }) => (
                 <div className="relative mt-auto pt-12">
                   <h3 className={`font-display font-extrabold ${dark ? "text-4xl lg:text-5xl" : "text-2xl"}`}>{s.title}</h3>
                   <p className={`mt-4 leading-relaxed ${dark ? "text-slate-300 text-lg max-w-md" : "text-[#4A5D75] text-[15px]"}`}>{s.short}</p>
+                  <ul className="mt-6 flex flex-wrap gap-2" data-testid={`service-card-tags-${s.slug}`}>
+                    {s.focus.map((f) => <li key={f} className={`text-xs font-medium px-3 py-1.5 rounded-full ${dark ? "bg-white/10 text-slate-100" : "bg-[#F3F6F9] text-[#1F4265]"}`}>{f}</li>)}
+                  </ul>
                   {dark && <p className="mt-8 inline-flex items-center gap-2 text-[#D5AE68] font-semibold">Our flagship engagement <ArrowUpRight size={16} /></p>}
                 </div>
               </Link>
