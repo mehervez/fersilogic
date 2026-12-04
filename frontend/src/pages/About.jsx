@@ -30,7 +30,7 @@ export function AboutPage() {
       <PageHero eyebrow="About Parvez" title="Experienced security leadership, made accessible." text="Parvez Chhapgar is the founder and principal advisor of FersiLogic, bringing 27+ years across IT Services, ITES, BPO, software development and IT consulting environments." />
       <section className="py-24 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-14">
-          <Reveal className="lg:col-span-5 lg:sticky lg:top-28 self-start"><FounderFrame /></Reveal>
+          <Reveal id="parvez" className="lg:col-span-5 lg:sticky lg:top-28 self-start"><FounderFrame /></Reveal>
           <div className="lg:col-span-7 space-y-6 text-[#4A5D75] text-base md:text-lg leading-relaxed">
             <SectionHead eyebrow="The story" title="Why FersiLogic exists." />
             <Reveal><p>Many growing businesses face the same security expectations as large enterprises: customer audits, certification requirements, privacy obligations and now AI governance, but without a dedicated security leader to guide them.</p></Reveal>
@@ -48,7 +48,7 @@ export function AboutPage() {
                 {CERTS.map(([c, d]) => <div key={c} className="rounded-xl border border-[#D5AE68]/50 px-5 py-4"><p className="font-display font-bold text-[#10243D]">{c}</p><p className="text-sm text-[#4A5D75]">{d}</p></div>)}
               </div>
             </Reveal>
-            <Reveal className="pt-6">
+            <Reveal id="sudhakar" className="pt-6">
               <p className="eyebrow text-[#D5AE68] mb-5">Areas of expertise</p>
               <div className="grid sm:grid-cols-2 gap-3">
                 {AREAS.map((a) => <div key={a} className="rounded-xl bg-[#F3F6F9] px-5 py-4 text-[#10243D] font-medium text-[15px]">{a}</div>)}

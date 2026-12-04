@@ -37,20 +37,73 @@ export const CHALLENGES = [
 ];
 
 export const INDUSTRIES = [
-  { title: "IT Services & Consulting", text: "Meet client security obligations, pass customer audits and certify delivery operations." },
-  { title: "ITES & BPO", text: "Protect client data across large operations teams, multiple sites and demanding contracts." },
-  { title: "Software & SaaS", text: "SOC 2 and ISO 27001 readiness that unlocks enterprise sales and investor confidence." },
-  { title: "SMEs & Growing Businesses", text: "Right-sized security leadership that scales with you, without the cost of a full-time CISO." },
-  { title: "Cloud & Technology Providers", text: "Shared-responsibility clarity, assurance reporting and resilient service operations." },
-  { title: "AI-enabled Organisations", text: "Responsible AI governance and ISO 42001 alignment for products and internal use." },
+  { title: "IT Services & Consulting", text: "ISO 27001 and SOC 2 readiness, customer security audits, third-party risk, endpoint security and security monitoring for delivery operations." },
+  { title: "ITES & BPO", text: "Data protection, privileged access, endpoint controls, monitoring, incident preparedness and customer compliance across large operations teams." },
+  { title: "Software & SaaS", text: "Cloud security governance, vulnerability management, customer assurance, secure development and SOC 2 readiness that unlocks enterprise sales." },
+  { title: "SMEs & Growing Businesses", text: "Affordable security leadership, foundational controls, endpoint protection, vulnerability management and incident preparedness that scale with you." },
+  { title: "Cloud & Technology Providers", text: "Shared-responsibility clarity, log management, security monitoring, vendor risk and the assurance reporting your customers expect." },
+  { title: "AI-enabled Organisations", text: "AI governance, privacy, AI vendor risk, security monitoring and ISO 42001 readiness for products and internal use." },
 ];
 
 export const PACKAGES = [
-  { name: "Security Foundation", cadence: "Fixed-scope assessment", text: "For organisations that need a clear picture of where they stand and what to do next.", items: ["Security maturity and risk assessment", "Prioritised 12-month roadmap", "Policy and governance gap review", "Executive readout session"] },
-  { name: "Virtual CISO Retainer", cadence: "Ongoing monthly leadership", featured: true, text: "For businesses that need accountable security leadership on a recurring basis.", items: ["Dedicated fractional CISO time", "Roadmap ownership and delivery oversight", "Board and leadership reporting", "Customer audit and questionnaire support", "Incident and vendor risk guidance"] },
-  { name: "Certification & Assurance", cadence: "Programme engagement", text: "For organisations pursuing ISO 27001, ISO 27701, ISO 42001 or SOC 2.", items: ["Gap assessment and project plan", "Control design and documentation", "Internal audit and management review", "Certification and auditor support"] },
+  {
+    name: "Security Foundation", cadence: "Fixed-scope assessment",
+    text: "For organisations seeking a clear view of their current cybersecurity posture.",
+    items: ["Security maturity assessment", "Risk and control review", "Governance assessment", "Security operations review", "Vulnerability management process review", "Endpoint security posture review", "Executive summary", "Prioritised action roadmap"],
+  },
+  {
+    name: "Compliance & Security Improvement", cadence: "Project or milestone fee",
+    text: "For organisations preparing for certification, customer audits or operational security improvement.",
+    items: ["ISO and SOC 2 gap assessment", "Risk and control mapping", "Policy and documentation guidance", "Evidence framework", "Security operations improvement recommendations", "Vulnerability remediation governance", "Endpoint security improvement roadmap", "Readiness report"],
+  },
+  {
+    name: "Fractional CISO & Security Advisory Partnership", cadence: "Monthly retainer", featured: true,
+    text: "For organisations requiring ongoing security leadership and operational improvement.",
+    items: ["Virtual CISO leadership", "Security strategy and roadmap", "Governance and risk oversight", "Executive reporting", "Third-party risk management", "Incident preparedness", "Security operations oversight", "Vulnerability management governance", "Endpoint security posture reviews", "Continuous improvement reviews"],
+  },
 ];
 
-export const MARQUEE = ["Virtual CISO", "ISO 27001", "ISO 27701", "ISO 42001", "SOC 2", "Privacy", "AI Governance", "Third-Party Risk", "Internal Audit"];
+export const PACKAGES_SECTION_TEXT =
+  "Every engagement is scoped to your size, risk profile and assurance goals. Packages are advisory; technical implementation, 24/7 monitoring and managed security services are not included unless explicitly agreed. Scope and resource availability are defined in each proposal. Request a tailored proposal.";
+
+export const MARQUEE = ["Virtual CISO", "ISO 27001", "ISO 27701", "ISO 42001", "SOC 2", "Privacy", "AI Governance", "Security Operations", "SIEM & Log Management", "Vulnerability Management", "Endpoint Security", "Third-Party Risk", "Internal Audit"];
+
+export const BENTO_SPAN_ADDITIONS = {
+  "security-operations": "lg:col-span-2",
+  "siem-log-management": "lg:col-span-2 bg-[#F3F6F9]",
+  "vulnerability-management": "lg:col-span-2 bg-[#F3F6F9]",
+  "endpoint-security": "lg:col-span-2",
+};
+
+export const BENTO_TITLE = "Ten practices. One accountable security partner.";
+
+export const HOME = {
+  hero: {
+    headline: "Strategic Cybersecurity. Operational Resilience. Digital Trust.",
+    sub: "Cybersecurity leadership, governance, compliance and security operations expertise to help businesses strengthen their defences, reduce risk and build customer confidence.",
+    support: "From Virtual CISO leadership and compliance readiness to security monitoring, vulnerability management and endpoint security advisory, FersiLogic delivers practical cybersecurity solutions aligned with business objectives.",
+    primaryCta: "Book a Security Consultation",
+    secondaryCta: "Explore Our Services",
+  },
+  trustNote: "Keep the existing metrics only where accurate. Label the years figure \"27+ years, Parvez Chhapgar\". Show no combined team experience figure until verified.",
+  team: {
+    eyebrow: "The FersiLogic team",
+    title: "One Cybersecurity Partner. Complementary Areas of Expertise.",
+    cards: [
+      { heading: "Strategic Cybersecurity Leadership", name: "Parvez Chhapgar", text: "Virtual CISO, governance, risk, compliance, privacy and AI governance.", cta: "Meet Parvez", to: "/about#parvez" },
+      { heading: "Security Operations & Technical Advisory", name: "Sudhakar Mani", text: "SIEM, log management, vulnerability management, endpoint security and monitoring advisory.", cta: "Meet Sudhakar", to: "/about#sudhakar" },
+    ],
+  },
+  teamIntro: {
+    eyebrow: "Leadership and operations, together",
+    title: "From security strategy to operational improvement.",
+    text: "FersiLogic brings together cybersecurity leadership, governance, compliance and technical security advisory. Clients can start with a security assessment, build governance and audit readiness, and improve day-to-day security operations, all with one accountable advisory partner.",
+  },
+  services: {
+    eyebrow: "Advisory services",
+    title: "Ten practices. One accountable security partner.",
+    note: "Group visually as: Leadership & Governance (Virtual CISO, ISO & Compliance, SOC 2, Privacy, AI Governance, Audit & Risk) and Security Operations & Technical Advisory (Security Operations, SIEM & Log Management, Vulnerability Management, Endpoint Security).",
+  },
+};
 
 export const TIME_SLOTS = ["09:00 - 11:00", "11:00 - 13:00", "14:00 - 16:00", "16:00 - 18:00", "Flexible"];

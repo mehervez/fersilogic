@@ -3,8 +3,8 @@ import { CHALLENGES, PILLARS } from "@/data/site";
 import { ShieldCheck, Landmark, BadgeCheck, Handshake } from "lucide-react";
 
 const STATS = [
-  ["27+", "Years in IT services, ITES, BPO, software and consulting"],
-  ["6", "Advisory practices, from Virtual CISO to AI governance"],
+  ["27+", "Years, Parvez Chhapgar - IT services, ITES, BPO, software and consulting"],
+  ["10", "Advisory practices, from Virtual CISO to endpoint security"],
   ["4", "Frameworks: ISO 27001, ISO 27701, ISO 42001, SOC 2"],
   ["1", "Published book: The AI Shield"],
 ];

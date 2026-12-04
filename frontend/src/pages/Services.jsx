@@ -128,7 +128,9 @@ const Faqs = ({ s }) => (
 
 export function ServiceDetail({ slug }) {
   const s = SERVICES.find((x) => x.slug === slug);
-  const others = SERVICES.filter((x) => x.slug !== slug).slice(0, 3);
+  const others = s.related
+    ? s.related.map((r) => SERVICES.find((x) => x.slug === r)).filter(Boolean)
+    : SERVICES.filter((x) => x.slug !== slug).slice(0, 3);
   return (
     <div data-testid={`service-page-${slug}`}>
       <PageHero eyebrow={`${s.code} — ${s.title}`} title={s.headline} text={s.intro}>

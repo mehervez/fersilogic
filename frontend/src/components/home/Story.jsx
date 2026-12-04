@@ -6,7 +6,32 @@ import { FounderFrame } from "@/components/site/FounderFrame";
 import { BookMockup } from "@/components/site/BookMockup";
 import { ArticleCard } from "@/components/site/ArticleCard";
 import { api } from "@/lib/api";
-import { BOOK_AMAZON_URL } from "@/data/site";
+import { BOOK_AMAZON_URL, HOME } from "@/data/site";
+
+export const TeamSection = () => (
+  <section data-testid="team-section" className="py-24 lg:py-32 px-5 sm:px-8 bg-[#F3F6F9]">
+    <div className="max-w-7xl mx-auto">
+      <SectionHead eyebrow={HOME.team.eyebrow} title={HOME.team.title} />
+      <div className="mt-14 grid lg:grid-cols-2 gap-5">
+        {HOME.team.cards.map((card) => (
+          <Reveal key={card.name} className="rounded-2xl border border-slate-200 bg-white p-8 lg:p-10">
+            <p className="eyebrow text-[#D5AE68]">{card.heading}</p>
+            <h3 className="mt-5 font-display text-3xl font-extrabold text-[#10243D]">{card.name}</h3>
+            <p className="mt-4 text-[#4A5D75] leading-relaxed">{card.text}</p>
+            <Link to={card.to} className="mt-8 inline-flex items-center gap-2 font-semibold text-[#10243D] link-underline pb-1">
+              {card.cta} <ArrowUpRight size={16} />
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+      <Reveal className="mt-10 rounded-2xl bg-[#10243D] px-8 py-10 lg:px-12 text-white">
+        <p className="eyebrow text-[#D5AE68]">{HOME.teamIntro.eyebrow}</p>
+        <h3 className="mt-5 max-w-3xl font-display text-3xl lg:text-4xl font-extrabold">{HOME.teamIntro.title}</h3>
+        <p className="mt-5 max-w-4xl text-slate-300 leading-relaxed">{HOME.teamIntro.text}</p>
+      </Reveal>
+    </div>
+  </section>
+);
 
 export const FounderSection = () => (
   <section data-testid="founder-section" className="py-24 lg:py-32 px-5 sm:px-8 bg-white">

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Reveal, SectionHead } from "@/components/site/Reveal";
-import { SERVICES, INDUSTRIES, PACKAGES } from "@/data/site";
+import { SERVICES, INDUSTRIES, PACKAGES, PACKAGES_SECTION_TEXT, BENTO_SPAN_ADDITIONS, HOME } from "@/data/site";
 
 const SPAN = {
   "virtual-ciso": "lg:col-span-2 lg:row-span-2 bg-[#10243D] text-white",
@@ -10,6 +10,7 @@ const SPAN = {
   privacy: "",
   "ai-governance": "lg:col-span-2 bg-[#F3F6F9]",
   "audit-risk": "lg:col-span-2",
+  ...BENTO_SPAN_ADDITIONS,
 };
 
 export const ServicesBento = ({ showHead = true }) => (
@@ -17,7 +18,7 @@ export const ServicesBento = ({ showHead = true }) => (
     <div className="max-w-7xl mx-auto">
       {showHead && (
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <SectionHead eyebrow="Advisory services" title="Six practices. One accountable security partner." />
+          <SectionHead eyebrow={HOME.services.eyebrow} title={HOME.services.title} />
           <Link to="/services" data-testid="services-view-all-link" className="link-underline text-[#10243D] font-semibold pb-1 self-start lg:self-auto">View all services</Link>
         </div>
       )}
@@ -25,7 +26,7 @@ export const ServicesBento = ({ showHead = true }) => (
         {SERVICES.map((s, i) => {
           const dark = s.slug === "virtual-ciso";
           return (
-            <Reveal key={s.slug} delay={(i % 3) * 0.08} className={`sm:col-span-1 ${SPAN[s.slug]} rounded-2xl border ${dark ? "border-[#10243D]" : "border-slate-200"} overflow-hidden`}>
+            <Reveal key={s.slug} delay={(i % 3) * 0.08} className={`sm:col-span-1 ${SPAN[s.slug] || ""} rounded-2xl border ${dark ? "border-[#10243D]" : "border-slate-200"} overflow-hidden`}>
               <Link to={`/${s.slug}`} data-testid={`service-card-${s.slug}`} className="group relative flex flex-col h-full p-8 lg:p-9">
                 {dark && <div className="absolute inset-0 hex-grid" />}
                 <div className="relative flex items-start justify-between">
@@ -73,7 +74,7 @@ export const IndustriesGrid = ({ showHead = true }) => (
 export const Packages = () => (
   <section data-testid="packages-section" className="py-24 lg:py-32 px-5 sm:px-8 bg-white">
     <div className="max-w-7xl mx-auto">
-      <SectionHead eyebrow="Consulting packages" title="Engagements shaped around where you are today." text="Every engagement is scoped to your size, risk profile and assurance goals. Request a tailored proposal." />
+      <SectionHead eyebrow="Consulting packages" title="Engagements shaped around where you are today." text={PACKAGES_SECTION_TEXT} />
       <div className="mt-16 grid lg:grid-cols-3 gap-5 items-stretch">
         {PACKAGES.map((p, i) => (
           <Reveal key={p.name} delay={i * 0.1} className={`relative rounded-2xl p-9 flex flex-col ${p.featured ? "bg-[#10243D] text-white lg:-translate-y-4 shadow-[0_30px_60px_-20px_rgba(16,36,61,0.45)]" : "border border-slate-200 bg-white"}`}>

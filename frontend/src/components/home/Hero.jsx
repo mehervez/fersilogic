@@ -2,8 +2,12 @@ import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, ArrowDown } from "lucide-react";
 import { HeroVisual } from "@/components/site/HeroVisual";
+import { HOME } from "@/data/site";
 
-const LINES = ["Security Leadership.", "Business Confidence.", "Digital Trust."];
+const LINES = HOME.hero.headline
+  .split(".")
+  .filter(Boolean)
+  .map((line) => `${line.trim()}.`);
 const ease = [0.22, 1, 0.36, 1];
 
 export const Hero = () => {
@@ -29,15 +33,15 @@ export const Hero = () => {
           </h1>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.7, ease }}>
             <p data-testid="hero-subheadline" className="mt-8 text-lg md:text-xl text-slate-200 leading-relaxed max-w-2xl">
-              Practical cybersecurity leadership, governance and compliance for businesses navigating security risks, customer audits, regulatory expectations and AI-driven change.
+              {HOME.hero.sub}
             </p>
-            <p className="mt-4 text-base text-slate-300 max-w-xl">Get experienced security leadership and a clear roadmap without the overhead of a full-time CISO.</p>
+            <p className="mt-4 text-base text-slate-300 max-w-xl">{HOME.hero.support}</p>
             <div className="mt-10 flex flex-col sm:flex-row gap-3">
               <Link to="/contact" data-testid="hero-primary-cta" className="group inline-flex items-center justify-center gap-3 bg-[#D5AE68] text-[#10243D] font-semibold px-7 py-4 rounded-full hover:bg-[#e2c084] transition-colors">
-                Book a Security Consultation <ArrowUpRight size={18} className="transition-transform group-hover:rotate-45" />
+                {HOME.hero.primaryCta} <ArrowUpRight size={18} className="transition-transform group-hover:rotate-45" />
               </Link>
               <Link to="/services" data-testid="hero-secondary-cta" className="inline-flex items-center justify-center gap-3 border border-white/25 text-white font-medium px-7 py-4 rounded-full hover:bg-white/10 transition-colors">
-                Explore Our Services
+                {HOME.hero.secondaryCta}
               </Link>
             </div>
           </motion.div>
