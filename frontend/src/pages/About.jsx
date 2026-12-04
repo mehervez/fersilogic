@@ -7,6 +7,7 @@ import { FounderFrame } from "@/components/site/FounderFrame";
 import { BookMockup } from "@/components/site/BookMockup";
 import { FinalCTA } from "@/components/site/FinalCTA";
 import { ReaderReviews, LaunchGallery } from "@/components/site/BookExtras";
+import { SUDHAKAR, TEAM_SECTION } from "@/data/team";
 
 const HIGHLIGHTS = [
   "27+ years across IT Services, ITES, BPO, software development and IT consulting",
@@ -27,10 +28,10 @@ const AREAS = ["Virtual CISO and security leadership", "ISO 27001, ISO 27701 and
 export function AboutPage() {
   return (
     <div data-testid="about-page">
-      <PageHero eyebrow="About Parvez" title="Experienced security leadership, made accessible." text="Parvez Chhapgar is the founder and principal advisor of FersiLogic, bringing 27+ years across IT Services, ITES, BPO, software development and IT consulting environments." />
+      <PageHero eyebrow="About FersiLogic" title={TEAM_SECTION.pageHeadline} text={TEAM_SECTION.pageIntro} />
       <section className="py-24 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-14">
-          <Reveal id="parvez" className="lg:col-span-5 lg:sticky lg:top-28 self-start"><FounderFrame /></Reveal>
+          <section id="parvez" className="lg:col-span-5 lg:sticky lg:top-28 self-start"><Reveal><FounderFrame /></Reveal></section>
           <div className="lg:col-span-7 space-y-6 text-[#4A5D75] text-base md:text-lg leading-relaxed">
             <SectionHead eyebrow="The story" title="Why FersiLogic exists." />
             <Reveal><p>Many growing businesses face the same security expectations as large enterprises: customer audits, certification requirements, privacy obligations and now AI governance, but without a dedicated security leader to guide them.</p></Reveal>
@@ -48,13 +49,53 @@ export function AboutPage() {
                 {CERTS.map(([c, d]) => <div key={c} className="rounded-xl border border-[#D5AE68]/50 px-5 py-4"><p className="font-display font-bold text-[#10243D]">{c}</p><p className="text-sm text-[#4A5D75]">{d}</p></div>)}
               </div>
             </Reveal>
-            <Reveal id="sudhakar" className="pt-6">
+            <Reveal className="pt-6">
               <p className="eyebrow text-[#D5AE68] mb-5">Areas of expertise</p>
               <div className="grid sm:grid-cols-2 gap-3">
                 {AREAS.map((a) => <div key={a} className="rounded-xl bg-[#F3F6F9] px-5 py-4 text-[#10243D] font-medium text-[15px]">{a}</div>)}
               </div>
             </Reveal>
           </div>
+        </div>
+      </section>
+      <section id={SUDHAKAR.id} data-testid="sudhakar-profile" className="py-24 px-5 sm:px-8 bg-[#F3F6F9]">
+        <div className="max-w-7xl mx-auto">
+          <Reveal className="grid lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-4">
+              <div className="aspect-square max-w-sm rounded-2xl bg-[#10243D] hex-grid grid place-items-center text-[#D5AE68]">
+                <span className="font-display text-6xl font-extrabold">SM</span>
+              </div>
+            </div>
+            <div className="lg:col-span-8">
+              <p className="eyebrow text-[#D5AE68]">{SUDHAKAR.role}</p>
+              <h2 className="mt-5 font-display text-4xl sm:text-5xl font-extrabold text-[#10243D]">{SUDHAKAR.name}</h2>
+              {SUDHAKAR.summary.status === "draft" && (
+                <span className="mt-5 inline-flex rounded-full border border-[#D5AE68] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1F4265]">Draft</span>
+              )}
+              {SUDHAKAR.summary.status !== "unconfirmed" && (
+                <p className="mt-5 text-[#4A5D75] text-base md:text-lg leading-relaxed">{SUDHAKAR.summary.text}</p>
+              )}
+              {SUDHAKAR.advisoryAreas.status === "draft" && (
+                <span className="mt-8 inline-flex rounded-full border border-[#D5AE68] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1F4265]">Draft</span>
+              )}
+              {SUDHAKAR.advisoryAreas.status !== "unconfirmed" && (
+                <div className="mt-5 grid sm:grid-cols-2 gap-3">
+                  {SUDHAKAR.advisoryAreas.items.map((item) => (
+                    <div key={item} className="rounded-xl border border-slate-200 bg-white px-5 py-4 text-[#10243D] font-medium text-[15px]">{item}</div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Reveal>
+          <Reveal className="mt-14 rounded-2xl bg-[#10243D] px-8 py-10 lg:px-12 text-white">
+            <p className="eyebrow text-[#D5AE68]">Complementary expertise</p>
+            <h2 className="mt-5 max-w-3xl font-display text-3xl lg:text-4xl font-extrabold">{TEAM_SECTION.combinedHeading}</h2>
+            <div className="mt-8 grid md:grid-cols-2 gap-8 text-slate-300 leading-relaxed">
+              <p>{TEAM_SECTION.combinedParvez}</p>
+              <p>{TEAM_SECTION.combinedSudhakar}</p>
+            </div>
+            <p className="mt-8 max-w-4xl text-slate-300 leading-relaxed">{TEAM_SECTION.combinedTogether}</p>
+          </Reveal>
         </div>
       </section>
       <FinalCTA title="Start a conversation with Parvez." />
