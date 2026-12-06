@@ -14,6 +14,8 @@ import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import { SERVICES } from "@/data/site";
 
+const basename = window.location.hostname.endsWith(".github.io") ? "/fersilogic" : "/";
+
 const NotFound = () => (
   <div data-testid="not-found-page" className="max-w-3xl mx-auto px-5 py-32">
     <p className="eyebrow text-[#D5AE68]">404</p>
@@ -24,7 +26,7 @@ const NotFound = () => (
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />

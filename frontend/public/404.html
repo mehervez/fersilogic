@@ -5,7 +5,8 @@
     <title>FersiLogic</title>
     <script>
       sessionStorage.redirect = location.href;
-      location.replace(location.origin + "/");
+      var basePath = location.hostname.endsWith(".github.io") ? "/fersilogic" : "";
+      location.replace(location.origin + basePath + "/");
     </script>
   </head>
   <body></body>
