@@ -68,19 +68,20 @@ export const BookFeature = () => (
 );
 
 export const useArticles = (limit) => {
-  const [items, setItems] = useState(null);
+  const [result, setResult] = useState({ items: null, error: false });
   useEffect(() => {
     let live = true;
-    api.get("/articles", { params: { limit } })
-      .then((r) => { if (live) setItems(Array.isArray(r.data) ? r.data : []); })
-      .catch(() => { if (live) setItems([]); });
+    setResult({ items: null, error: false });
+    api.get("/articles", { params: { limit }, withCredentials: false })
+      .then((r) => { if (live) setResult({ items: Array.isArray(r.data) ? r.data : [], error: false }); })
+      .catch(() => { if (live) setResult({ items: null, error: true }); });
     return () => { live = false; };
   }, [limit]);
-  return items;
+  return result;
 };
 
 export const LatestInsights = () => {
-  const items = useArticles(3);
+  const { items, error } = useArticles(3);
   return (
     <section data-testid="latest-insights-section" className="py-24 lg:py-32 px-5 sm:px-8 bg-white">
       <div className="max-w-7xl mx-auto">
@@ -89,8 +90,9 @@ export const LatestInsights = () => {
           <Link to="/insights" data-testid="insights-view-all-link" className="link-underline text-[#10243D] font-semibold pb-1 self-start lg:self-auto">All insights</Link>
         </div>
         <div className="mt-14 grid md:grid-cols-3 gap-10">
-          {items === null && [0, 1, 2].map((i) => <div key={i} className="h-56 rounded-xl bg-[#F3F6F9] animate-pulse" />)}
-          {items?.length === 0 && <p className="text-[#4A5D75]">New insights are coming soon.</p>}
+          {error && <p role="alert" className="text-[#4A5D75]">Insights could not be loaded right now. Please try again later.</p>}
+          {items === null && !error && [0, 1, 2].map((i) => <div key={i} className="h-56 rounded-xl bg-[#F3F6F9] animate-pulse" />)}
+          {items?.length === 0 && !error && <p className="text-[#4A5D75]">New insights are coming soon.</p>}
           {items?.map((a, i) => <Reveal key={a.slug} delay={i * 0.08}><ArticleCard a={a} i={i} /></Reveal>)}
         </div>
       </div>

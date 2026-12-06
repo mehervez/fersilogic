@@ -9,14 +9,15 @@ import { useArticles } from "@/components/home/Story";
 import { api, formatDate } from "@/lib/api";
 
 export function InsightsPage() {
-  const items = useArticles(50);
+  const { items, error } = useArticles(50);
   return (
     <div data-testid="insights-page">
       <PageHero eyebrow="Insights" title="Clear thinking on security, compliance and AI." text="Practical perspectives for leaders responsible for risk, assurance and customer trust." />
       <section className="py-24 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16">
-          {items === null && [0, 1, 2].map((i) => <div key={i} className="h-56 rounded-xl bg-[#F3F6F9] animate-pulse" />)}
-          {items?.length === 0 && <p data-testid="insights-empty" className="text-[#4A5D75]">New insights are coming soon.</p>}
+          {error && <p role="alert" data-testid="insights-load-error" className="text-[#4A5D75]">Insights could not be loaded right now. Please try again later.</p>}
+          {items === null && !error && [0, 1, 2].map((i) => <div key={i} className="h-56 rounded-xl bg-[#F3F6F9] animate-pulse" />)}
+          {items?.length === 0 && !error && <p data-testid="insights-empty" className="text-[#4A5D75]">New insights are coming soon.</p>}
           {items?.map((a, i) => <Reveal key={a.slug} delay={(i % 3) * 0.08}><ArticleCard a={a} i={i} /></Reveal>)}
         </div>
       </section>
@@ -28,12 +29,28 @@ export function InsightsPage() {
 export function ArticlePage() {
   const { slug } = useParams();
   const [a, setA] = useState(undefined);
+  const [loadError, setLoadError] = useState(false);
   useEffect(() => {
     let live = true;
-    api.get(`/articles/${slug}`).then((r) => { if (live) setA(r.data); }).catch(() => { if (live) setA(null); });
+    setA(undefined);
+    setLoadError(false);
+    api.get(`/articles/${slug}`, { withCredentials: false })
+      .then((r) => { if (live) setA(r.data); })
+      .catch((error) => {
+        if (!live) return;
+        if (error.response?.status === 404) setA(null);
+        else setLoadError(true);
+      });
     return () => { live = false; };
   }, [slug]);
 
+  if (loadError) return (
+    <div role="alert" className="max-w-3xl mx-auto px-5 py-32">
+      <h1 className="font-display text-4xl font-bold">This article could not be loaded</h1>
+      <p className="mt-4 text-[#4A5D75]">Please try again later.</p>
+      <Link to="/insights" className="mt-6 inline-block link-underline font-semibold">Back to insights</Link>
+    </div>
+  );
   if (a === undefined) return <div className="min-h-[60vh]" />;
   if (a === null) return (
     <div data-testid="article-not-found" className="max-w-3xl mx-auto px-5 py-32">

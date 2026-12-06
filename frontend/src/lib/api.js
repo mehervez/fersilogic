@@ -1,6 +1,8 @@
 import axios from "axios";
 
-export const api = axios.create({ baseURL: `${process.env.REACT_APP_BACKEND_URL}/api`, withCredentials: true });
+const backendUrl = (process.env.REACT_APP_BACKEND_URL || "https://fersi-ciso.emergent.host").replace(/\/+$/, "");
+
+export const api = axios.create({ baseURL: `${backendUrl}/api`, withCredentials: true });
 
 api.interceptors.response.use(
   (r) => r,
