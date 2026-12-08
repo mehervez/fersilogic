@@ -72,16 +72,16 @@ export function AboutPage() {
             <div className="lg:col-span-8">
               <p className="eyebrow text-[#D5AE68]">{SUDHAKAR.role}</p>
               <h2 className="mt-5 font-display text-4xl sm:text-5xl font-extrabold text-[#10243D]">{SUDHAKAR.name}</h2>
-              {SUDHAKAR.summary.status === "draft" && (
-                <span className="mt-5 inline-flex rounded-full border border-[#D5AE68] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1F4265]">Draft</span>
+              {SUDHAKAR.summary.status === "Career highlights" && (
+                <span className="mt-5 inline-flex rounded-full border border-[#D5AE68] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1F4265]">Career highlights</span>
               )}
-              {SUDHAKAR.summary.status !== "unconfirmed" && (
+              {SUDHAKAR.summary.status !== "Career highlights" && (
                 <p className="mt-5 text-[#4A5D75] text-base md:text-lg leading-relaxed">{SUDHAKAR.summary.text}</p>
               )}
-              {SUDHAKAR.advisoryAreas.status === "draft" && (
-                <span className="mt-8 inline-flex rounded-full border border-[#D5AE68] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1F4265]">Draft</span>
+              {SUDHAKAR.advisoryAreas.status === "Areas of expertise" && (
+                <span className="mt-8 inline-flex rounded-full border border-[#D5AE68] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1F4265]">Areas of expertise</span>
               )}
-              {SUDHAKAR.advisoryAreas.status !== "unconfirmed" && (
+              {SUDHAKAR.advisoryAreas.status !== "Areas of expertise" && (
                 <div className="mt-5 grid sm:grid-cols-2 gap-3">
                   {SUDHAKAR.advisoryAreas.items.map((item) => (
                     <div key={item} className="rounded-xl border border-slate-200 bg-white px-5 py-4 text-[#10243D] font-medium text-[15px]">{item}</div>
