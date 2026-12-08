@@ -62,9 +62,12 @@ export function AboutPage() {
         <div className="max-w-7xl mx-auto">
           <Reveal className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4">
-              <div className="aspect-square max-w-sm rounded-2xl bg-[#10243D] hex-grid grid place-items-center text-[#D5AE68]">
-                <span className="font-display text-6xl font-extrabold">SM</span>
-              </div>
+              <img
+                src={SUDHAKAR.photo.url}
+                alt={SUDHAKAR.photo.alt}
+                data-testid="sudhakar-portrait"
+                className="aspect-square max-w-sm w-full rounded-2xl object-cover object-center"
+              />
             </div>
             <div className="lg:col-span-8">
               <p className="eyebrow text-[#D5AE68]">{SUDHAKAR.role}</p>
