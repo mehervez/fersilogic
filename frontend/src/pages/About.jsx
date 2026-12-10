@@ -67,6 +67,8 @@ export function AboutPage() {
                   src={SUDHAKAR.photo.url}
                   alt={SUDHAKAR.photo.alt}
                   className="absolute inset-0 h-full w-full object-cover object-center"
+                  loading="eager"
+                  decoding="sync"
                 />
                 <div className="absolute inset-0 ring-1 ring-inset ring-[#D5AE68]/40 rounded-2xl" />
                 <div className="absolute inset-x-0 bottom-0 p-6 pt-20 bg-gradient-to-t from-[#0A1828] via-[#0A1828]/70 to-transparent">
