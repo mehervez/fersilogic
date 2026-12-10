@@ -32,7 +32,7 @@ export const SUDHAKAR = {
 
   summary: {
     status: "confirmed",
-    label: "Career highlights",
+    label: "Role At FersiLogic",
     text: "Sudhakar Mani contributes a technical security and security operations perspective to the FersiLogic advisory practice. His focus is on helping organisations improve security visibility and operational readiness through advisory work in security monitoring, log management, vulnerability management and endpoint security.",
   },
 

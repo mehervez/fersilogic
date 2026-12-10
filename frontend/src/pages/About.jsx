@@ -62,16 +62,20 @@ export function AboutPage() {
         <div className="max-w-7xl mx-auto">
           <Reveal className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4">
-              <img
-                src={SUDHAKAR.photo.url}
-                alt={SUDHAKAR.photo.alt}
-                data-testid="sudhakar-portrait"
-                className="aspect-square max-w-sm w-full rounded-2xl object-cover object-center"
-              />
+              <div data-testid="sudhakar-portrait" className="relative aspect-square max-w-sm w-full overflow-hidden rounded-2xl bg-[#10243D]">
+                <img
+                  src={SUDHAKAR.photo.url}
+                  alt={SUDHAKAR.photo.alt}
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+                <div className="absolute inset-0 ring-1 ring-inset ring-[#D5AE68]/40 rounded-2xl" />
+                <div className="absolute inset-x-0 bottom-0 p-6 pt-20 bg-gradient-to-t from-[#0A1828] via-[#0A1828]/70 to-transparent">
+                  <p className="font-display text-white text-xl font-bold">{SUDHAKAR.name}</p>
+                  <p className="text-sm text-slate-300">{SUDHAKAR.role}</p>
+                </div>
+              </div>
             </div>
             <div className="lg:col-span-8">
-              <p className="eyebrow text-[#D5AE68]">{SUDHAKAR.role}</p>
-              <h2 className="mt-5 font-display text-4xl sm:text-5xl font-extrabold text-[#10243D]">{SUDHAKAR.name}</h2>
               {SUDHAKAR.summary.status !== "unconfirmed" && (
                 <>
                   <span className="mt-5 inline-flex rounded-full border border-[#D5AE68] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1F4265]">{SUDHAKAR.summary.label}</span>
