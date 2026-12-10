@@ -31,21 +31,23 @@ export const SUDHAKAR = {
   linkedin: { status: "unconfirmed", url: null },
 
   summary: {
-    status: "Technical Security & Security Operations Advisor",
+    status: "confirmed",
+    label: "Career highlights",
     text: "Sudhakar Mani contributes a technical security and security operations perspective to the FersiLogic advisory practice. His focus is on helping organisations improve security visibility and operational readiness through advisory work in security monitoring, log management, vulnerability management and endpoint security.",
   },
 
   yearsOfExperience: { status: "unconfirmed", value: null, placeholder: TBC },
 
   employment: {
-    status: "Career highlights",
+    status: "confirmed",
     current: { title: null, organisation: null, placeholder: TBC },
     previous: [],
     placeholder: TBC,
   },
 
   advisoryAreas: {
-    status: "Areas of expertise",
+    status: "confirmed",
+    label: "Areas of expertise",
     items: [
       "SIEM and log management advisory",
       "Security monitoring maturity",
