@@ -27,7 +27,7 @@ export const SUDHAKAR = {
   name: "Sudhakar Mani",
   role: "Security Operations & Technical Security Advisor",
 
-  photo: { status: "confirmed", url: "/sudhakar-mani.jpg", alt: "Portrait of Sudhakar Mani" },
+  photo: { status: "confirmed", url: `${process.env.PUBLIC_URL}/sudhakar-mani.jpg`, alt: "Portrait of Sudhakar Mani" },
   linkedin: { status: "unconfirmed", url: null },
 
   summary: {
