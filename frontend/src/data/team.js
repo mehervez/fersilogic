@@ -12,6 +12,11 @@
 
 export const TBC = "[TO BE CONFIRMED BY SUDHAKAR]";
 
+const PUBLIC_BASE =
+  typeof window !== "undefined" && window.location.hostname.endsWith(".github.io")
+    ? "/fersilogic"
+    : "";
+
 export const TEAM_SECTION = {
   pageHeadline: "Experienced Leadership. Complementary Technical Expertise.",
   pageIntro: "FersiLogic brings together cybersecurity leadership, governance, compliance and technical security advisory to help organizations address evolving cyber risks through practical, business-aligned solutions.",
@@ -27,7 +32,7 @@ export const SUDHAKAR = {
   name: "Sudhakar Mani",
   role: "Security Operations & Technical Security Advisor",
 
-  photo: { status: "confirmed", url: `${process.env.PUBLIC_URL}/sudhakar-mani.jpg`, alt: "Portrait of Sudhakar Mani" },
+  photo: { status: "confirmed", url: `${PUBLIC_BASE}/sudhakar-mani.jpg`, alt: "Portrait of Sudhakar Mani" },
   linkedin: { status: "unconfirmed", url: null },
 
   summary: {
